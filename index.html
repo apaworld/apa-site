@@ -1975,7 +1975,8 @@ body[data-widget-place="bottom"] #calAsk{bottom:auto;top:76px}
 .wdg .dot{display:none;border:0;background:none;width:52px;height:52px;border-radius:50%;cursor:inherit;color:var(--accent);font-size:.8rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;padding:0;line-height:1;touch-action:none}
 .wdg.min .dot{display:block}
 /* help: "?" buttons, the help window and the first-time hint (texts in 4 languages, see HELP below) */
-.wdg .tools button.hlp{font-weight:800;color:var(--accent)}
+.wdg .hlp{border:0;background:none;color:var(--ink);font-weight:800;font-size:.95rem;width:28px;height:28px;border-radius:50%;cursor:pointer;padding:0;flex:0 0 auto;line-height:1}
+.wdg .hlp:hover,.wdg .hlp:focus-visible{background:var(--soft)}
 .help-dlg{border:1px solid var(--line);border-radius:16px;padding:0;width:min(380px,calc(100vw - 32px));box-shadow:0 18px 50px rgba(20,24,40,.22);color:var(--ink);background:var(--paper)}
 .help-dlg::backdrop{background:rgba(20,24,40,.35)}
 .help-dlg .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 6px}
@@ -2080,7 +2081,8 @@ body[data-widget-place="bottom"] #calAsk{bottom:auto;top:76px}
   <div class="wcl" data-piece="clocks" id="wClocks" aria-label="Other cities"></div>
   <span class="sep" data-piece="weather"></span>
   <span class="pc" data-piece="weather"><button class="wx" id="wWx" aria-label="Open time and place settings"><span id="wWxIc" aria-hidden="true"></span><span><span id="wWxT"></span><small id="wWxD"></small></span></button><button class="hx" data-hide="weather" aria-label="Hide the weather" title="Hide the weather">✕</button></span>
-  <span class="tools"><button id="wHelp" class="hlp" aria-label="Help: how to use the clock" title="Help">?</button><button id="wSide" aria-label="Move to the other side of the screen" title="Move to the other side">⇆</button><button id="wSize" aria-label="Change the size" title="Change the size">⤢</button><button id="wMin" aria-label="Minimize" title="Minimize">–</button></span>
+  <button id="wHelp" class="hlp" aria-label="Help: how to use the clock" title="Help">?</button>
+  <span class="tools"><button id="wSide" aria-label="Move to the other side of the screen" title="Move to the other side">⇆</button><button id="wSize" aria-label="Change the size" title="Change the size">⤢</button><button id="wMin" aria-label="Minimize" title="Minimize">–</button></span>
   <button class="rz" id="wRz" aria-label="Resize: drag, or press to change the size" title="Drag to resize"></button>
   <button class="dot" id="wDot" aria-label="Show the time and weather widget"><span id="wDotT">🕐</span></button>
 </div>
@@ -2658,7 +2660,7 @@ const LOC = (() => {
     let drag = null;
     w.addEventListener("pointerdown", (e) => {
       const isMin = w.classList.contains("min");   // the small round clock: drag from anywhere on it, a tap opens it
-      if (!isMin && e.target.closest(isSimple() ? ".tools, .dot" : ".hx, .tools, .rz, .dot, #wMain, #wWx, .wchip, .wcm, .wcr, .wtip")) return;   // simple clock: drag from anywhere
+      if (!isMin && e.target.closest(isSimple() ? ".tools, .dot, .hlp" : ".hx, .tools, .hlp, .rz, .dot, #wMain, #wWx, .wchip, .wcm, .wcr, .wtip")) return;   // simple clock: drag from anywhere
       const r = w.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, x0: e.clientX, y0: e.clientY, moved: false, id: e.pointerId, dot: isMin };
       w.setPointerCapture(e.pointerId);
     });
@@ -3061,8 +3063,7 @@ LOC.onChange(() => { try { if (st.view === "cab") renderCabinet(); } catch {} })
     const left = Math.max(8, Math.min(innerWidth - tr.width - 8, r.left + r.width / 2 - tr.width / 2));
     tip.style.top = top + "px"; tip.style.left = left + "px";
   }
-  setTimeout(showHint, 1500);
-  new MutationObserver(() => { if (!tip) setTimeout(showHint, 600); }).observe(wdg, { attributes: true, attributeFilter: ["hidden", "class"] });
+  // first-time bubble switched off (09/12/2026: too big); the ? on the clock is always visible instead. To turn it back on: setTimeout(showHint, 1500);
   wdg.addEventListener("pointerdown", () => hideHint(false));   // starting to move it hides the hint (it shows again next visit until "Got it")
   addEventListener("resize", () => hideHint(false));
   new MutationObserver(() => { label(); if (dlg.open) fill(); if (tip) { tip.remove(); tip = null; showHint(); } })
