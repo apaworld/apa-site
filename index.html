@@ -1977,6 +1977,20 @@ body[data-widget-place="bottom"] #calAsk{bottom:auto;top:76px}
 /* help: "?" buttons, the help window and the first-time hint (texts in 4 languages, see HELP below) */
 .wdg .hlp{border:0;background:none;color:var(--ink);font-weight:800;font-size:.95rem;width:28px;height:28px;border-radius:50%;cursor:pointer;padding:0;flex:0 0 auto;line-height:1}
 .wdg .hlp:hover,.wdg .hlp:focus-visible{background:var(--soft)}
+.wdg .qadd{border:0;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:1.15rem;width:30px;height:30px;border-radius:50%;cursor:pointer;padding:0;flex:0 0 auto;line-height:1}
+.wdg .qadd:hover,.wdg .qadd:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.wdg.simple .qadd{display:none}
+.wdg.qa{flex-wrap:wrap;width:min(380px,calc(100vw - 16px));border-radius:18px}
+.wdg .wqa{flex:1 0 100%;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px;user-select:text;touch-action:auto}
+.wdg .wqa[hidden]{display:none}
+.wdg .wqa input{height:42px;border:1px solid #c9cdd6;border-radius:10px;padding:0 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--paper);width:100%;box-sizing:border-box}
+.wdg .wqa .lbl{font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+.wdg .wqa .sugg{display:flex;flex-direction:column;gap:4px;max-height:min(260px,45vh);overflow-y:auto}
+.wdg .wqa .sugg button{display:block;width:100%;text-align:start;border:0;border-radius:10px;background:var(--soft);padding:8px 10px;cursor:pointer;font:inherit;color:var(--ink)}
+.wdg .wqa .sugg button:hover,.wdg .wqa .sugg button:focus-visible{background:var(--accent-soft)}
+.wdg .wqa .sugg b{display:block;font-size:.95rem}
+.wdg .wqa .sugg small{color:var(--muted);font-size:.78rem}
+.wdg .wqa .l-note{margin:0;font-size:.85rem;color:var(--muted)}
 .help-dlg{border:1px solid var(--line);border-radius:16px;padding:0;width:min(380px,calc(100vw - 32px));box-shadow:0 18px 50px rgba(20,24,40,.22);color:var(--ink);background:var(--paper)}
 .help-dlg::backdrop{background:rgba(20,24,40,.35)}
 .help-dlg .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 6px}
@@ -2081,8 +2095,10 @@ body[data-widget-place="bottom"] #calAsk{bottom:auto;top:76px}
   <div class="wcl" data-piece="clocks" id="wClocks" aria-label="Other cities"></div>
   <span class="sep" data-piece="weather"></span>
   <span class="pc" data-piece="weather"><button class="wx" id="wWx" aria-label="Open time and place settings"><span id="wWxIc" aria-hidden="true"></span><span><span id="wWxT"></span><small id="wWxD"></small></span></button><button class="hx" data-hide="weather" aria-label="Hide the weather" title="Hide the weather">✕</button></span>
+  <button id="wAdd" class="qadd" aria-label="Add a city or country" title="Add a city or country" aria-expanded="false" aria-controls="wQa">+</button>
   <button id="wHelp" class="hlp" aria-label="Help: how to use the clock" title="Help">?</button>
   <span class="tools"><button id="wSide" aria-label="Move to the other side of the screen" title="Move to the other side">⇆</button><button id="wSize" aria-label="Change the size" title="Change the size">⤢</button><button id="wMin" aria-label="Minimize" title="Minimize">–</button></span>
+  <div class="wqa" id="wQa" hidden><label class="sr" for="wQaQ">Add a city or country</label><input id="wQaQ" type="text" autocomplete="off" placeholder="City or country"><div id="wQaList" aria-live="polite"></div></div>
   <button class="rz" id="wRz" aria-label="Resize: drag, or press to change the size" title="Drag to resize"></button>
   <button class="dot" id="wDot" aria-label="Show the time and weather widget"><span id="wDotT">🕐</span></button>
 </div>
@@ -2324,7 +2340,7 @@ const LOC = (() => {
   const W = () => $("wdg");
   /* ---------- Other cities' clocks (up to 10; phones show the first 5, the rest under "+N more") ---------- */
   const MAX_CLOCKS = 10, PHONE_CLOCKS = 5;
-  let clocksOpen = false, clocksAll = false, clocksKey = "";
+  let clocksOpen = false, clocksAll = false, clocksKey = "", qaOpen = false;   // qaOpen: the quick "+ add a city" panel on the clock
   function offMin(zone, d) {   // minutes ahead of UTC in that zone at that moment (summer/winter time included)
     try { const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" }).formatToParts(d).map(x => [x.type, x.value]));
       return Math.round((Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute) - Math.floor(d.getTime() / 60000) * 60000) / 60000); } catch { return 0; }
@@ -2558,7 +2574,8 @@ const LOC = (() => {
     try {
       const prm = new URLSearchParams({ name: q, count: "8", language: lang, format: "json" }); if (onlyCountry) prm.set("countryCode", onlyCountry);
       const j = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?" + prm)).json();
-      const res = (j.results || []).sort((a, b) => (b.population || 0) - (a.population || 0));
+      const qn = norm(q), starts = (r) => norm(r.name).startsWith(qn) ? 0 : 1;   // typed first letters first ("tok" → Tokyo), then the biggest places
+      const res = (j.results || []).sort((a, b) => starts(a) - starts(b) || (b.population || 0) - (a.population || 0));
       if (q !== inp.value.trim()) return;
       box.innerHTML = res.length ? `<div class="sugg">${res.map((r, i) => { const n = isCountryResult(r) ? zoneChoices(r.country_code).length : 0;
         return `<button type="button" data-k="${i}"><b>${esc(withFlag(r.name, r.country_code))}</b><small>${isCountryResult(r) ? esc("Country" + (n > 1 ? ` · ${n} time zones` : " · " + tzLabel(r.timezone || "UTC").split(" ")[0]))
@@ -2575,6 +2592,7 @@ const LOC = (() => {
     if (isSimple()) { paintSimple(w); return; }
     w.hidden = !L.w.show;
     w.className = "wdg " + (L.w.size === "min" ? "min" : L.w.size);
+    if (qaOpen && L.w.size !== "min") w.classList.add("qa"); $("wQa").hidden = !qaOpen || L.w.size === "min";
     // what is shown: widget pieces closed with ✕, and sections folded in Settings (folding hides their information on screen)
     const now = new Date(), s = L.w.size, h = L.w.hide, f = L.hideField;
     $("wTime").textContent = time(now);
@@ -2623,7 +2641,8 @@ const LOC = (() => {
   function place() {   // keep the widget on screen; default corner follows the writing direction
     const w = W(); if (!w || w.hidden) return;
     const rtl = getComputedStyle(document.documentElement).direction === "rtl";
-    const bw = w.offsetWidth, bh = w.offsetHeight, vw = innerWidth, vh = innerHeight;
+    const vv = qaOpen && window.visualViewport ? visualViewport : null;   // while typing a city on a phone, keep the clock above the keyboard
+    const bw = w.offsetWidth, bh = w.offsetHeight, vw = innerWidth, vh = vv ? Math.min(innerHeight, vv.height + vv.offsetTop) : innerHeight;
     // default place: top corner on the dashboard, bottom corner on pages with forms (set by the page with data-widget-place="bottom")
     const bottom = document.body.dataset.widgetPlace === "bottom" || vw < 700;
     // the simple visitor clock starts on the reading-start side (left in English, right in Arabic), away from the sign-up form
@@ -2660,7 +2679,7 @@ const LOC = (() => {
     let drag = null;
     w.addEventListener("pointerdown", (e) => {
       const isMin = w.classList.contains("min");   // the small round clock: drag from anywhere on it, a tap opens it
-      if (!isMin && e.target.closest(isSimple() ? ".tools, .dot, .hlp" : ".hx, .tools, .hlp, .rz, .dot, #wMain, #wWx, .wchip, .wcm, .wcr, .wtip")) return;   // simple clock: drag from anywhere
+      if (!isMin && e.target.closest(isSimple() ? ".tools, .dot, .hlp" : ".hx, .tools, .hlp, .qadd, .wqa, .rz, .dot, #wMain, #wWx, .wchip, .wcm, .wcr, .wtip")) return;   // simple clock: drag from anywhere
       const r = w.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, x0: e.clientX, y0: e.clientY, moved: false, id: e.pointerId, dot: isMin };
       w.setPointerCapture(e.pointerId);
     });
@@ -2696,6 +2715,42 @@ const LOC = (() => {
     const dotTime = () => { const t = ($("wTime").textContent || "").replace(/\s*[^\d\u0660-\u0669\u06F0-\u06F9\u0966-\u096F\u09E6-\u09EF\u0E50-\u0E59:.h\u2066-\u2069 ]+$/u, "").trim();
       $("wDotT").textContent = /\d|[\u0660-\u0669\u06F0-\u06F9]/.test(t) ? t : "🕐"; $("wDot").title = $("wTime").textContent; };
     new MutationObserver(dotTime).observe($("wTime"), { childList: true, characterData: true, subtree: true }); dotTime();
+    // quick add: "+" on the clock opens a small search; the place is added at once and shown in the clock
+    const QA = { en: { ph: "City or country", often: "Often added", full: "Up to 10 cities. Remove one in Time and place to add another.", add: "Add a city or country", close: "Close" },
+      fr: { ph: "Ville ou pays", often: "Souvent ajoutés", full: "10 villes au maximum. Retirez-en une dans Heure et lieu pour en ajouter une autre.", add: "Ajouter une ville ou un pays", close: "Fermer" },
+      zh: { ph: "城市或国家", often: "常用", full: "最多 10 个城市。请先在“时间和地点”中移除一个。", add: "添加城市或国家", close: "关闭" },
+      ar: { ph: "مدينة أو بلد", often: "يُضاف كثيرًا", full: "١٠ مدن كحد أقصى. احذف واحدة في «الوقت والمكان» لإضافة أخرى.", add: "أضف مدينة أو بلدًا", close: "إغلاق" } };
+    const qt = () => QA[lang] || QA.en;
+    const OFTEN = [["New York", "US"], ["London", "GB"], ["Dubai", "AE"], ["Tokyo", "JP"], ["Beijing", "CN"], ["Paris", "FR"], ["Moscow", "RU"], ["São Paulo", "BR"]];
+    const qaLabel = () => { const t = qt(); $("wAdd").textContent = qaOpen ? "×" : "+"; $("wAdd").setAttribute("aria-label", qaOpen ? t.close : t.add); $("wAdd").title = qaOpen ? t.close : t.add; $("wAdd").setAttribute("aria-expanded", String(qaOpen)); $("wQaQ").placeholder = t.ph; };
+    const qaAdded = (r) => { qaOpen = false; $("wQaQ").value = ""; $("wQaList").innerHTML = ""; if (L.w.size === "s") L.w.size = "m"; clocksOpen = true; addClock(r); qaLabel(); paint(); $("wAdd").focus(); };
+    const qaOften = () => {   // before typing: a few big cities from around the world, not already added
+      const have = new Set(L.clocks.map(c => (c.short || c.name) + "|" + c.cc)), list = OFTEN.filter(([n, cc]) => !have.has(n + "|" + cc)).slice(0, 4);
+      $("wQaList").innerHTML = list.length ? `<div class="lbl">${esc(qt().often)}</div><div class="sugg">${list.map(([n, cc], i) => `<button type="button" data-of="${i}"><b>${esc(withFlag(n, cc))}</b><small>${esc(countryName(cc))}</small></button>`).join("")}</div>` : "";
+      $("wQaList").querySelectorAll("[data-of]").forEach(b => b.onclick = async (e) => { e.stopPropagation(); const [n, cc] = list[+b.dataset.of];
+        try { const prm = new URLSearchParams({ name: n, count: "5", language: lang, format: "json", countryCode: cc });
+          const j = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?" + prm)).json(); const r = (j.results || [])[0]; if (r) qaAdded(r); }
+        catch { $("wQaList").innerHTML = `<p class="${C_NOTE}">The city search is not available right now. Try again in a moment.</p>`; } });
+    };
+    const qaToggle = (on) => {
+      if (on && L.clocks.length >= MAX_CLOCKS) { toast(qt().full); return; }
+      qaOpen = on; qaLabel(); paint();
+      if (on) { qaOften(); setTimeout(() => $("wQaQ").focus({ preventScroll: true }), 30); } else { $("wQaQ").value = ""; $("wQaList").innerHTML = ""; }
+    };
+    $("wAdd").addEventListener("click", (e) => { e.stopPropagation(); qaToggle(!qaOpen); });
+    let qaT = null;
+    $("wQaQ").addEventListener("input", () => { clearTimeout(qaT); qaT = setTimeout(() => { if ($("wQaQ").value.trim().length < 2) qaOften(); else cityPick($("wQaQ"), $("wQaList"), qaAdded); }, 250); });
+    $("wQaQ").addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { e.stopPropagation(); qaToggle(false); $("wAdd").focus(); }
+      else if (e.key === "ArrowDown") { const f = $("wQaList").querySelector("button"); if (f) { e.preventDefault(); f.focus(); } }
+      else if (e.key === "Enter") { const f = $("wQaList").querySelector("[data-k]"); if (f) { e.preventDefault(); f.click(); } } });
+    $("wQaList").addEventListener("keydown", (e) => { const bs = [...$("wQaList").querySelectorAll("button")], i = bs.indexOf(document.activeElement);
+      if (e.key === "ArrowDown" && i < bs.length - 1) { e.preventDefault(); bs[i + 1].focus(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); (i > 0 ? bs[i - 1] : $("wQaQ")).focus(); }
+      else if (e.key === "Escape") { qaToggle(false); $("wAdd").focus(); } });
+    new MutationObserver(qaLabel).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] }); qaLabel();
+    new MutationObserver(() => { if (qaOpen) place(); }).observe($("wQaList"), { childList: true, subtree: true });   // the list grows: move the clock so it stays on screen
+    if (window.visualViewport) visualViewport.addEventListener("resize", () => { if (qaOpen) place(); });   // phone keyboard opens or closes
     $("wMain").onclick = () => { if (!isSimple()) open(); }; $("wWx").onclick = () => openSetting("lTemp");   // the main weather opens the °C / °F units
     w.querySelectorAll("[data-hide]").forEach(b => b.onclick = () => hidePiece(b.dataset.hide));
     addEventListener("resize", place);
@@ -2845,7 +2900,8 @@ const LOC = (() => {
     try {
       const p = new URLSearchParams({ name: q, count: "10", language: lang, format: "json" }); if (getCountry()) p.set("countryCode", getCountry());
       const j = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?" + p)).json();
-      const res = (j.results || []).sort((a, b) => (b.population || 0) - (a.population || 0));
+      const qn = norm(q), starts = (r) => norm(r.name).startsWith(qn) ? 0 : 1;   // typed first letters first ("tok" → Tokyo), then the biggest places
+      const res = (j.results || []).sort((a, b) => starts(a) - starts(b) || (b.population || 0) - (a.population || 0));
       if (q !== $("lCity").value.trim()) return;
       box.innerHTML = res.length ? `<div class="sugg">${res.map((r, i) => `<button type="button" data-i="${i}"><b>${esc(r.name)}</b><small>${esc([region(r.admin1, r.country_code), r.country || countryName(r.country_code)].filter(Boolean).join(" · "))} · ${esc(tzLabel(r.timezone || "UTC").split(" ")[0])}</small></button>`).join("")}</div><p class="l-note">Biggest places first. Pick one.</p>`
         : `<p class="l-note">No city found${getCountry() ? " in " + esc(countryName(getCountry())) : ""}. Check the spelling${getCountry() ? " or clear the country" : ""}.</p>`;
@@ -2976,6 +3032,7 @@ LOC.onChange(() => { try { if (st.view === "cab") renderCabinet(); } catch {} })
       hint: "You can move this clock. Tap ? for help.",
       movePc: "Drag the clock by an empty area, or by ⠿, to move it.", movePh: "Press and hold the clock, then slide your finger to move it.",
       sizePc: "Drag the bottom corner, or press ⤢, to change the size.", sizePh: "Press ⤢ to change the size.",
+      add: "+ adds another city or country, with its own time.",
       side: "⇆ moves it to the other side of the screen.",
       min: "– turns it into a small round clock that shows the time. Tap it to open it again, or drag it to move it.",
       hide: "✕ hides one part (time, date, place, weather). You can bring it back in Time and place.",
@@ -2985,6 +3042,7 @@ LOC.onChange(() => { try { if (st.view === "cab") renderCabinet(); } catch {} })
       hint: "Vous pouvez déplacer cette horloge. Touchez ? pour l’aide.",
       movePc: "Faites glisser l’horloge par une zone vide, ou par ⠿, pour la déplacer.", movePh: "Appuyez longuement sur l’horloge, puis faites glisser votre doigt pour la déplacer.",
       sizePc: "Faites glisser le coin du bas, ou appuyez sur ⤢, pour changer la taille.", sizePh: "Appuyez sur ⤢ pour changer la taille.",
+      add: "+ ajoute une autre ville ou un autre pays, avec son heure.",
       side: "⇆ la place de l’autre côté de l’écran.",
       min: "– la réduit en une petite horloge ronde qui affiche l’heure. Touchez-la pour la rouvrir, ou faites-la glisser pour la déplacer.",
       hide: "✕ masque une partie (heure, date, lieu, météo). Vous pouvez la réafficher dans Heure et lieu.",
@@ -2994,6 +3052,7 @@ LOC.onChange(() => { try { if (st.view === "cab") renderCabinet(); } catch {} })
       hint: "您可以移动这个时钟。点按 ? 查看帮助。",
       movePc: "拖动时钟的空白处或 ⠿ 即可移动。", movePh: "长按时钟，然后滑动手指即可移动。",
       sizePc: "拖动底部角落，或点按 ⤢，即可调整大小。", sizePh: "点按 ⤢ 即可调整大小。",
+      add: "+ 添加其他城市或国家，并显示当地时间。",
       side: "⇆ 将它移到屏幕的另一侧。",
       min: "– 将它缩小为显示时间的圆形小时钟。点按即可重新打开，拖动即可移动。",
       hide: "✕ 隐藏某一部分（时间、日期、地点、天气）。可在“时间和地点”中恢复显示。",
@@ -3003,6 +3062,7 @@ LOC.onChange(() => { try { if (st.view === "cab") renderCabinet(); } catch {} })
       hint: "يمكنك تحريك هذه الساعة. اضغط ? للمساعدة.",
       movePc: "اسحب الساعة من مساحة فارغة، أو من ⠿، لتحريكها.", movePh: "اضغط مطولًا على الساعة، ثم حرّك إصبعك لنقلها.",
       sizePc: "اسحب الزاوية السفلية، أو اضغط ⤢، لتغيير الحجم.", sizePh: "اضغط ⤢ لتغيير الحجم.",
+      add: "+ يضيف مدينة أو بلدًا آخر، مع الوقت المحلي.",
       side: "⇆ ينقلها إلى الجانب الآخر من الشاشة.",
       min: "– يصغّرها إلى ساعة دائرية صغيرة تعرض الوقت. اضغط عليها لفتحها من جديد، أو اسحبها لتحريكها.",
       hide: "✕ يخفي جزءًا (الوقت، التاريخ، المكان، الطقس). يمكنك إظهاره من جديد في «الوقت والمكان».",
@@ -3030,6 +3090,7 @@ LOC.onChange(() => { try { if (st.view === "cab") renderCabinet(); } catch {} })
     hd.append(h, x);
     const rows = [["⠿", ph ? t.movePh : t.movePc]];
     if (!simple) rows.push(["⤢", ph ? t.sizePh : t.sizePc]);
+    if (!simple) rows.push(["+", t.add]);
     rows.push(["⇆", t.side], ["–", t.min]);
     if (!simple) rows.push(["✕", t.hide], ["🕐", t.open]);
     if (!ph) rows.push(["⌨", t.keys]);
