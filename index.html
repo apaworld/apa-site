@@ -1105,6 +1105,7 @@ function showView(v){
   ta.hidden = !!st.profile || inCab || onLogin;
   $("app").classList.toggle("split", !$("hero").hidden);
   renderSteps(); renderTopUser();
+  if(v!=="cab" && typeof syncTabUrl==="function") syncTabUrl();
   window.scrollTo({top:0, behavior:"smooth"});
   if(v==="s3"||v==="s4"){ const first=$(v).querySelector("input,textarea"); if(first) setTimeout(()=>first.focus({preventScroll:true}),50); }
 }
@@ -1297,6 +1298,18 @@ const DOMAINS = [
   {key:"learning", soon:true}
 ];
 const TABS = ["today","agent","inbox","profile","account","place","privacy"];
+/* Each Cabinet tab has its own address: apaworld.org/#/today, #/profile, #/privacy ...
+   A shared link opens that tab (after sign-in if needed). */
+function hashTab(){ const m=/^#\/([a-z]+)$/.exec(location.hash); return (m && TABS.includes(m[1])) ? m[1] : null; }
+let pendingTab = hashTab();   // the tab asked for in the address when the page was opened
+function syncTabUrl(){
+  try{
+    if(currentDoc) return;
+    const want = st.view==="cab" ? "#/"+st.tab : "";
+    if(want && location.hash!==want) history.replaceState(null,"",want);
+    if(!want && /^#\//.test(location.hash)) history.replaceState(null,"",location.pathname+location.search);
+  }catch(e){}
+}
 let sampleNs=null, downloadsNs=null;
 (async()=>{ try{ if(window.claude && window.claude.use){
   [sampleNs, downloadsNs] = await Promise.all([claude.use("sample"), claude.use("downloads")]);
@@ -1304,7 +1317,8 @@ let sampleNs=null, downloadsNs=null;
 } }catch(e){} })();
 
 function openCabinet(tab){
-  st.tab = tab || st.tab || "today"; st.domain = st.domain || "social";
+  const asked = pendingTab; pendingTab = null;
+  st.tab = asked || tab || st.tab || "today"; st.domain = st.domain || "social";
   const p = st.profile;
   $("fn2").value=p.firstName; $("ln2").value=p.lastName;
   showView("cab"); renderCabinet();
@@ -1331,6 +1345,7 @@ function renderCabinet(){
   });
   TABS.forEach(k=>$("tab-"+k).hidden = k!==st.tab);
   renderTodayTab(); renderAgentTab(); renderInboxTab(); renderProfileTab(); renderAccountTab(); renderPrivacyTab();
+  syncTabUrl();
 }
 function selectTab(k){ st.tab=k; renderCabinet(); $("tabbtn-"+k).focus(); }
 $("cabTabs").addEventListener("keydown", e=>{
@@ -1858,6 +1873,9 @@ function route(){
     $("app").hidden=true; $("cab").hidden=true; $("topUser").hidden=true; $("docView").hidden=false; renderDoc(); window.scrollTo(0,0);
   } else if(currentDoc){
     currentDoc=null; $("docView").hidden=true; document.title="Apaworld | Personal Agent"; showView(st.view);
+    if(st.view==="cab") renderCabinet();
+  } else if(st.view==="cab"){
+    const k=hashTab(); if(k && k!==st.tab){ st.tab=k; renderCabinet(); }
   }
 }
 window.addEventListener("hashchange", route);
