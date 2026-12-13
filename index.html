@@ -1208,7 +1208,7 @@ $("f2").addEventListener("submit", async e=>{
   await Store.saveProfile(p);
   clearInterval(resendTimer); st.verify=null; st.user=null;
   st.profile = p; Store.setSession(p.uid);
-  go(3);
+  if(pendingTab) openCabinet(pendingTab); else go(3);   // direct link (e.g. /jobs): go there now, setup questions can wait
 });
 
 /* ============ steps 3 & 4: situation and goals (sign-up and edit) ============ */
@@ -1273,7 +1273,7 @@ $("fL").addEventListener("submit", async e=>{
     const p = reg && reg.uid ? await Store.getProfile(reg.uid) : null;
     if(!p || !(await checkPw(pw, p.pw))){ setErr("liErr","errLogin"); $("liPw").select(); return; }
     $("liPw").value=""; st.profile=p; Store.setSession(p.uid);
-    if(!p.goals || !p.goals.length){ loadChoices(p); go(3); } else openCabinet("today");
+    if((!p.goals || !p.goals.length) && !pendingTab){ loadChoices(p); go(3); } else openCabinet("today");
   } finally { btn.disabled=false; }
 });
 function logout(){
@@ -1330,10 +1330,12 @@ function hashTab(){
   const m=/^#\/([a-z]+)$/.exec(location.hash); return (m && TABS.includes(m[1])) ? m[1] : null;
 }
 let pendingTab = hashTab();   // the tab asked for in the address when the page was opened
+try{ if(pendingTab) sessionStorage.setItem("apa_tab", pendingTab); else pendingTab = sessionStorage.getItem("apa_tab"); }catch(e){}
 function syncTabUrl(){
   try{
     if(currentDoc) return;
-    const want = st.view==="cab" ? "/"+st.tab : "/";
+    // Before sign-in, keep the asked tab in the address (e.g. /jobs) so the user sees where they are going.
+    const want = st.view==="cab" ? "/"+st.tab : (pendingTab ? "/"+pendingTab : "/");
     const oldHash = /^#\//.test(location.hash);
     if(location.pathname!==want || oldHash) history.replaceState(null,"",want+location.search+(oldHash?"":location.hash));
   }catch(e){}
@@ -1345,7 +1347,7 @@ let sampleNs=null, downloadsNs=null;
 } }catch(e){} })();
 
 function openCabinet(tab){
-  const asked = pendingTab; pendingTab = null;
+  const asked = pendingTab; pendingTab = null; try{ sessionStorage.removeItem("apa_tab"); }catch(e){}
   st.tab = asked || tab || st.tab || "today"; st.domain = st.domain || "social";
   const p = st.profile;
   $("fn2").value=p.firstName; $("ln2").value=p.lastName;
@@ -1665,7 +1667,7 @@ $("fR2").addEventListener("submit", async e=>{
   const p = await Store.getProfile(r.uid); if(!p) return setErr("rErr","errExpired");
   p.pw = await hashPw($("rPw").value); await Store.saveProfile(p);
   $("rPw").value=""; st.reset=null; st.profile=p; Store.setSession(p.uid);
-  if(!p.goals || !p.goals.length){ loadChoices(p); go(3); } else openCabinet("today");
+  if((!p.goals || !p.goals.length) && !pendingTab){ loadChoices(p); go(3); } else openCabinet("today");
   flash("resetDone");
 });
 
@@ -1984,7 +1986,7 @@ Store.ready.then(async ()=>{
   try{
     const p = await Store.getProfile(uid); if(!p){ Store.clearSession(); return; }
     st.profile = p;
-    if(!p.goals || !p.goals.length){ loadChoices(p); go(3); } else openCabinet("today");
+    if((!p.goals || !p.goals.length) && !pendingTab){ loadChoices(p); go(3); } else openCabinet("today");
     if(currentDoc) route();
   }catch(e){}
 });
