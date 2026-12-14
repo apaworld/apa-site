@@ -2051,10 +2051,10 @@ function renderMyPlace() {
    The live position ("Find my place") is used only on this page and never saved. */
 T.en.tabMap = "Map"; T.fr.tabMap = "Carte"; T.zh.tabMap = "地图"; T.ar.tabMap = "الخريطة";
 const MAP_TXT = {
-en:{addHome:"Add your address in My place to start near home",ph:"Search an address, a place or a business",go:"Search",near:"Near {p} · nearest first",nearHere:"Near you · nearest first",none:"Nothing found here. Try another word or move the map.",err:"The search is not available right now. Try again in a moment.",wait:"Searching…",area:"Search this area",here:"Find my place",hereWait:"Finding your position…",hereNo:"Your position isn’t available. You can type an address instead.",mine:"My places",mineNone:"Tap ★ on a result to save it here.",save:"Save",saved:"Saved",del:"Delete",rename:"Rename",ok:"OK",walk:"on foot",bike:"by bike",open:"Open in",hours:"Hours",phone:"Phone",site:"Website",est:"Times are estimates, in a straight line.",home:"My place",cat:{pharmacy:"Pharmacy",bakery:"Bakery",supermarket:"Supermarket",bikes:"Bike sharing",public:"Public services",doctor:"Doctor",post:"Post office",atm:"Cash machine"}},
-fr:{addHome:"Ajoutez votre adresse dans Mon lieu pour commencer près de chez vous",ph:"Chercher une adresse, un lieu ou un commerce",go:"Chercher",near:"Près de {p} · le plus proche d’abord",nearHere:"Près de vous · le plus proche d’abord",none:"Rien trouvé ici. Essayez un autre mot ou déplacez la carte.",err:"La recherche n’est pas disponible pour le moment. Réessayez dans un instant.",wait:"Recherche…",area:"Chercher dans cette zone",here:"Trouver ma position",hereWait:"Recherche de votre position…",hereNo:"Votre position n’est pas disponible. Vous pouvez taper une adresse.",mine:"Mes lieux",mineNone:"Touchez ★ sur un résultat pour l’enregistrer ici.",save:"Enregistrer",saved:"Enregistré",del:"Supprimer",rename:"Renommer",ok:"OK",walk:"à pied",bike:"à vélo",open:"Ouvrir dans",hours:"Horaires",phone:"Téléphone",site:"Site web",est:"Temps estimés, à vol d’oiseau.",home:"Mon lieu",cat:{pharmacy:"Pharmacie",bakery:"Boulangerie",supermarket:"Supermarché",bikes:"Vélos en libre-service",public:"Services publics",doctor:"Médecin",post:"La Poste",atm:"Distributeur"}},
-zh:{addHome:"在“我的地点”中添加地址，即可从您家附近开始",ph:"搜索地址、地点或商家",go:"搜索",near:"{p}附近 · 由近到远",nearHere:"您附近 · 由近到远",none:"这里没有找到结果。请换个词或移动地图。",err:"搜索暂时不可用，请稍后再试。",wait:"正在搜索…",area:"搜索此区域",here:"查找我的位置",hereWait:"正在查找您的位置…",hereNo:"无法获取您的位置。您可以输入地址。",mine:"我的地点",mineNone:"点按结果上的 ★ 即可保存到这里。",save:"保存",saved:"已保存",del:"删除",rename:"重命名",ok:"确定",walk:"步行",bike:"骑车",open:"在以下应用中打开",hours:"营业时间",phone:"电话",site:"网站",est:"时间为直线距离估算。",home:"我的地点",cat:{pharmacy:"药店",bakery:"面包店",supermarket:"超市",bikes:"共享单车",public:"公共服务",doctor:"医生",post:"邮局",atm:"取款机"}},
-ar:{addHome:"أضف عنوانك في «مكاني» لتبدأ قرب منزلك",ph:"ابحث عن عنوان أو مكان أو متجر",go:"بحث",near:"قرب {p} · الأقرب أولًا",nearHere:"قربك · الأقرب أولًا",none:"لم يُعثر على شيء هنا. جرّب كلمة أخرى أو حرّك الخريطة.",err:"البحث غير متاح حاليًا. حاول بعد قليل.",wait:"جارٍ البحث…",area:"ابحث في هذه المنطقة",here:"تحديد موقعي",hereWait:"جارٍ تحديد موقعك…",hereNo:"موقعك غير متاح. يمكنك كتابة عنوان.",mine:"أماكني",mineNone:"اضغط ★ على نتيجة لحفظها هنا.",save:"حفظ",saved:"محفوظ",del:"حذف",rename:"إعادة تسمية",ok:"موافق",walk:"سيرًا",bike:"بالدراجة",open:"افتح في",hours:"ساعات العمل",phone:"الهاتف",site:"الموقع",est:"الأوقات تقديرية، بخط مستقيم.",home:"مكاني",cat:{pharmacy:"صيدلية",bakery:"مخبز",supermarket:"سوبرماركت",bikes:"دراجات مشتركة",public:"خدمات عامة",doctor:"طبيب",post:"مكتب بريد",atm:"صرّاف آلي"}}
+en:{retry:"Try again",addHome:"Add your address in My place to start near home",ph:"Search an address, a place or a business",go:"Search",near:"Near {p} · nearest first",nearHere:"Near you · nearest first",none:"Nothing found here. Try another word or move the map.",err:"The search is not available right now. Try again in a moment.",wait:"Searching…",area:"Search this area",here:"Find my place",hereWait:"Finding your position…",hereNo:"Your position isn’t available. You can type an address instead.",mine:"My places",mineNone:"Tap ★ on a result to save it here.",save:"Save",saved:"Saved",del:"Delete",rename:"Rename",ok:"OK",walk:"on foot",bike:"by bike",open:"Open in",hours:"Hours",phone:"Phone",site:"Website",est:"Times are estimates, in a straight line.",home:"My place",cat:{pharmacy:"Pharmacy",bakery:"Bakery",supermarket:"Supermarket",bikes:"Bike sharing",public:"Public services",doctor:"Doctor",post:"Post office",atm:"Cash machine"}},
+fr:{retry:"Réessayer",addHome:"Ajoutez votre adresse dans Mon lieu pour commencer près de chez vous",ph:"Chercher une adresse, un lieu ou un commerce",go:"Chercher",near:"Près de {p} · le plus proche d’abord",nearHere:"Près de vous · le plus proche d’abord",none:"Rien trouvé ici. Essayez un autre mot ou déplacez la carte.",err:"La recherche n’est pas disponible pour le moment. Réessayez dans un instant.",wait:"Recherche…",area:"Chercher dans cette zone",here:"Trouver ma position",hereWait:"Recherche de votre position…",hereNo:"Votre position n’est pas disponible. Vous pouvez taper une adresse.",mine:"Mes lieux",mineNone:"Touchez ★ sur un résultat pour l’enregistrer ici.",save:"Enregistrer",saved:"Enregistré",del:"Supprimer",rename:"Renommer",ok:"OK",walk:"à pied",bike:"à vélo",open:"Ouvrir dans",hours:"Horaires",phone:"Téléphone",site:"Site web",est:"Temps estimés, à vol d’oiseau.",home:"Mon lieu",cat:{pharmacy:"Pharmacie",bakery:"Boulangerie",supermarket:"Supermarché",bikes:"Vélos en libre-service",public:"Services publics",doctor:"Médecin",post:"La Poste",atm:"Distributeur"}},
+zh:{retry:"重试",addHome:"在“我的地点”中添加地址，即可从您家附近开始",ph:"搜索地址、地点或商家",go:"搜索",near:"{p}附近 · 由近到远",nearHere:"您附近 · 由近到远",none:"这里没有找到结果。请换个词或移动地图。",err:"搜索暂时不可用，请稍后再试。",wait:"正在搜索…",area:"搜索此区域",here:"查找我的位置",hereWait:"正在查找您的位置…",hereNo:"无法获取您的位置。您可以输入地址。",mine:"我的地点",mineNone:"点按结果上的 ★ 即可保存到这里。",save:"保存",saved:"已保存",del:"删除",rename:"重命名",ok:"确定",walk:"步行",bike:"骑车",open:"在以下应用中打开",hours:"营业时间",phone:"电话",site:"网站",est:"时间为直线距离估算。",home:"我的地点",cat:{pharmacy:"药店",bakery:"面包店",supermarket:"超市",bikes:"共享单车",public:"公共服务",doctor:"医生",post:"邮局",atm:"取款机"}},
+ar:{retry:"أعد المحاولة",addHome:"أضف عنوانك في «مكاني» لتبدأ قرب منزلك",ph:"ابحث عن عنوان أو مكان أو متجر",go:"بحث",near:"قرب {p} · الأقرب أولًا",nearHere:"قربك · الأقرب أولًا",none:"لم يُعثر على شيء هنا. جرّب كلمة أخرى أو حرّك الخريطة.",err:"البحث غير متاح حاليًا. حاول بعد قليل.",wait:"جارٍ البحث…",area:"ابحث في هذه المنطقة",here:"تحديد موقعي",hereWait:"جارٍ تحديد موقعك…",hereNo:"موقعك غير متاح. يمكنك كتابة عنوان.",mine:"أماكني",mineNone:"اضغط ★ على نتيجة لحفظها هنا.",save:"حفظ",saved:"محفوظ",del:"حذف",rename:"إعادة تسمية",ok:"موافق",walk:"سيرًا",bike:"بالدراجة",open:"افتح في",hours:"ساعات العمل",phone:"الهاتف",site:"الموقع",est:"الأوقات تقديرية، بخط مستقيم.",home:"مكاني",cat:{pharmacy:"صيدلية",bakery:"مخبز",supermarket:"سوبرماركت",bikes:"دراجات مشتركة",public:"خدمات عامة",doctor:"طبيب",post:"مكتب بريد",atm:"صرّاف آلي"}}
 };
 const mpSep = () => lang === "fr" ? " : " : lang === "zh" ? "：" : ": ";
 const mpt = (k, v) => { let s = (MAP_TXT[lang] || MAP_TXT.en)[k] ?? MAP_TXT.en[k]; if (v) for (const x in v) s = s.split("{" + x + "}").join(v[x]); return s; };
@@ -2087,12 +2087,21 @@ const distKm = (a, b) => { const R = 6371, t = Math.PI / 180, x = (b.lat - a.lat
 const fmtKm = (k) => k < 1 ? Math.round(k * 1000 / 10) * 10 + " m" : (Math.round(k * 10) / 10).toLocaleString(lang) + " km";
 const fmtMin = (m) => m < 60 ? Math.max(1, Math.round(m)) + " min" : Math.floor(m / 60) + " h " + String(Math.round(m % 60)).padStart(2, "0");
 function placeTimes(k) { const d = k * 1.3; return { walk: d / 4.8 * 60, bike: d / 15 * 60 }; }   // straight line × 1.3 for streets
-async function overpass(q) {
-  const body = "data=" + encodeURIComponent("[out:json][timeout:20];(" + q + ");out center 60;");
-  for (const u of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]) {
-    try { const r = await fetch(u, { method: "POST", body, headers: { "Content-Type": "application/x-www-form-urlencoded" } }); if (r.ok) return await r.json(); } catch (e) {}
-  }
-  throw new Error("overpass");
+const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
+const opCache = new Map();
+async function overpass(q) {   // three free servers asked at once, first answer wins, 10 s limit, answers remembered
+  if (opCache.has(q)) return opCache.get(q);
+  const body = "data=" + encodeURIComponent("[out:json][timeout:10];(" + q + ");out center 80;");
+  const ctl = OVERPASS.map(() => new AbortController());
+  const timer = setTimeout(() => ctl.forEach(c => c.abort()), 10000);
+  try {
+    const j = await Promise.any(OVERPASS.map((u, i) => fetch(u, { method: "POST", body, signal: ctl[i].signal, headers: { "Content-Type": "application/x-www-form-urlencoded" } })
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })));
+    ctl.forEach(c => { try { c.abort(); } catch (e) {} });
+    if (opCache.size > 60) opCache.delete(opCache.keys().next().value);
+    opCache.set(q, j); return j;
+  } catch (e) { throw new Error("overpass"); }
+  finally { clearTimeout(timer); }
 }
 function fromOsm(e) {
   const tg = e.tags || {}, lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon;
@@ -2102,13 +2111,10 @@ function fromOsm(e) {
 }
 async function searchCategory(cat, center) {
   const c = MAP_CATS.find(x => x[0] === cat); if (!c) return [];
-  for (const r of [1500, 4000, 10000]) {
-    const q = c[2].split(";").map(s => s + "(around:" + r + "," + center.lat.toFixed(5) + "," + center.lon.toFixed(5) + ");").join("");
-    const j = await overpass(q);
-    const out = (j.elements || []).map(fromOsm).filter(Boolean);
-    if (out.length >= 3 || r === 10000) return out;
-  }
-  return [];
+  const at = (r) => c[2].split(";").map(s => s + "(around:" + r + "," + center.lat.toFixed(4) + "," + center.lon.toFixed(4) + ");").join("");
+  let out = ((await overpass(at(3000))).elements || []).map(fromOsm).filter(Boolean);   // one search of 3 km, a wider one only if almost nothing
+  if (out.length < 3) out = ((await overpass(at(12000))).elements || []).map(fromOsm).filter(Boolean);
+  return out;
 }
 async function searchText(q, center) {
   const out = [];
@@ -2178,15 +2184,19 @@ function drawResults(msg) {
   if (MP.results.length && MP.map) { const b = L.latLngBounds(MP.results.slice(0, 10).map(r => [r.lat, r.lon]).concat([[o.lat, o.lon]])); MP.map.fitBounds(b, { padding: [30, 30], maxZoom: 16 }); }
   $("mpNote").hidden = !MP.results.length;
 }
+let mapSeq = 0;
 async function runSearch(kind, value, center) {
+  const my = ++mapSeq;   // only the last click counts
   MP.last = { kind, value }; $("mpArea").hidden = true;
   document.querySelectorAll(".mp-cat").forEach(b => b.setAttribute("aria-pressed", String(kind === "cat" && b.dataset.cat === value)));
   const c = center || mapOrigin(); MP.results = []; drawResults(mpt("wait"));
   try {
     let res = kind === "cat" ? await searchCategory(value, c) : await searchText(value, c);
+    if (my !== mapSeq) return;
     const o = mapOrigin(); res = res.filter((r, i, a) => a.findIndex(x => x.id === r.id) === i).sort((a, b) => distKm(o, a) - distKm(o, b)).slice(0, 20);
     MP.results = res; drawResults(res.length ? "" : mpt("none"));
-  } catch (e) { console.warn("map search", e); MP.results = []; drawResults(mpt("err")); }
+  } catch (e) { if (my !== mapSeq) return; console.warn("map search", e); MP.results = []; drawResults(mpt("err"));
+    const rb = el("button", "link", "↻ " + mpt("retry")); rb.type = "button"; rb.onclick = () => runSearch(kind, value, center); $("mpInfo").append(" ", rb); }
 }
 function drawMine() {
   const box = $("mpMine"); if (!box) return; box.textContent = "";
