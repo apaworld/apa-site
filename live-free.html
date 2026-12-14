@@ -42,9 +42,14 @@ h1{font-size:clamp(1.4rem,3vw,1.8rem);letter-spacing:-.03em;margin:14px 0 2px}
 
 /* places bar */
 .places{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0 14px;border-bottom:1px solid var(--line);margin-bottom:16px}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
-.tab{display:flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--paper)}
-.tab.on{border-color:var(--accent);background:var(--accent-soft)}
+.tabs{display:flex;flex-wrap:wrap;gap:4px 3px;list-style:none;margin:0;padding:0}
+/* Chrome-like tabs: one line, more tabs go to a 2nd row */
+.tab{display:flex;align-items:center;border:1px solid var(--line);border-bottom-width:2px;border-radius:10px 10px 0 0;background:var(--soft)}
+.tab.on{border-color:var(--accent);background:var(--paper);box-shadow:inset 0 -2px 0 var(--accent)}
+.tab.ck{background:#fff6dc;border-style:dashed;border-color:#e2c472;color:#6b4a00}
+.tab.ck.on{border-style:solid;box-shadow:inset 0 -2px 0 #c99a1e}
+.tab.ck .pick{color:inherit}.tab.ck .sv{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px 4px;font:inherit;font-size:.85rem}
+@media (prefers-color-scheme:dark){.tab.ck{background:#3a3014;color:#f3dc9a;border-color:#6b5a26}}
 .tab .pick{border:0;background:none;padding:6px 4px 6px 14px;cursor:pointer;font-weight:600;display:flex;gap:6px;align-items:baseline}
 .tab .pick small{color:var(--muted);font-weight:500;font-size:.8rem}
 .tab .x{border:0;background:none;cursor:pointer;color:var(--muted);padding:6px 10px 6px 6px;font-size:1rem;line-height:1}
@@ -1637,16 +1642,30 @@ $("locBtn").onclick = locate;
 function renderTabs() {
   const ul = $("tabs"); ul.textContent = "";
   for (const p of S.places) {
-    const li = document.createElement("li"); li.className = "tab" + (!comparing() && p.id === S.active ? " on" : ""); li.dataset.id = p.id;
-    li.innerHTML = `<button class="pick" aria-pressed="${!comparing() && p.id === S.active}">${esc(placeName(p))}${p.name ? `<small>${esc(p.label)}</small>` : ""}</button>${S.places.length > 1 ? `<button class="x" aria-label="Remove ${esc(placeName(p))}">✕</button>` : ""}`;
-    li.querySelector(".pick").onclick = () => { S.active = p.id; tempCompare = false; save(); renderAll(); };
+    const sel = !chkView && !comparing() && p.id === S.active;
+    const li = document.createElement("li"); li.className = "tab" + (sel ? " on" : ""); li.dataset.id = p.id;
+    li.innerHTML = `<button class="pick" aria-pressed="${sel}">${esc(placeName(p))}${p.name ? `<small>${esc(p.label)}</small>` : ""}</button>${S.places.length > 1 ? `<button class="x" aria-label="Remove ${esc(placeName(p))}">✕</button>` : ""}`;
+    li.querySelector(".pick").onclick = () => { S.active = p.id; chkView = false; tempCompare = false; save(); renderAll(); };
     const rx = li.querySelector(".x"); if (rx) rx.onclick = () => removePlace(p.id);   // the last saved place is kept: add another one first
+    ul.append(li);
+  }
+  if (chkPlace) {   // the yellow tab: a place being checked, not saved
+    const li = document.createElement("li"); li.className = "tab ck" + (chkView ? " on" : "");
+    li.innerHTML = `<button class="pick" aria-pressed="${chkView}"><span aria-hidden="true">👁</span> ${esc(chkPlace.label)}<small>not saved</small></button><button class="sv">Save</button><button class="x" aria-label="Close ${esc(chkPlace.label)} without saving">✕</button>`;
+    li.querySelector(".pick").onclick = () => { chkView = true; renderAll(); };
+    li.querySelector(".sv").onclick = saveCheck;
+    li.querySelector(".x").onclick = () => { chkPlace = null; chkView = false; renderAll(); };
     ul.append(li);
   }
   $("cmpBtn").hidden = S.view === "all" || S.places.length < 2;
   $("cmpBtn").setAttribute("aria-pressed", String(tempCompare));
   $("cmpBtn").textContent = tempCompare ? "One place at a time" : "Compare all";
   $("addBtn").hidden = S.places.length >= 10;
+}
+function saveCheck() {
+  if (!chkPlace) return;
+  const { id: _x, name: _n, multi: _m, ...town } = chkPlace; chkPlace = null; chkView = false;
+  addPlace(town, "", true);
 }
 function removePlace(id) {
   const p = S.places.find(x => x.id === id);
@@ -1663,10 +1682,10 @@ async function lookup(pc) {
   if (!towns.length) throw new Error("No town found for " + pc + ". Check the postal code.");
   return towns;
 }
-function addPlace(t, name) {
+function addPlace(t, name, keepActive) {   // keepActive: saving a checked place keeps the user on the tab they were on
   const same = S.places.find(p => p.insee === t.insee && p.pc === t.pc && (p.name || "") === (name || ""));
-  if (same) { S.active = same.id; }
-  else { const p = { ...t, name: name || "", id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) }; S.places.push(p); S.active = p.id; }
+  if (same) { if (!keepActive) S.active = same.id; }
+  else { const p = { ...t, name: name || "", id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) }; S.places.push(p); if (!keepActive || !S.active) S.active = p.id; }
   tempCompare = false; save(); closeAdd(); renderAll();
 }
 function openAdd() { $("addForm").hidden = false; $("addMsg").textContent = ""; $("addMsg").className = "msg"; $("addChips").textContent = ""; $("addPc").value = ""; $("addName").value = ""; $("addPc").focus(); }
@@ -1690,7 +1709,7 @@ $("cmpBtn").onclick = () => { tempCompare = !tempCompare; renderAll(); };
 /* ---------- check a place in one card (🔍), or add one (+) ----------
    Checking shows another place in that card only, without saving it (kept in memory for this visit).
    The user then saves it, or goes back to the saved place. */
-const checking = {};   // card id → place being checked
+let chkPlace = null, chkView = false;   // the place being checked (one for all cards), and whether its yellow tab is selected
 async function findTowns(q) {
   q = q.trim();
   if (/^\d{5}$/.test(q)) return lookup(q);
@@ -1721,9 +1740,9 @@ function wireFind(el, id) {
   ab.onclick = () => open("add");
   const pick = (town) => {
     close();
-    if (mode === "add") { delete checking[id]; addPlace(town, ""); return; }
-    checking[id] = { ...town, name: "", id: "chk:" + town.insee + ":" + town.pc };
-    fillCard(el, id);
+    if (mode === "add") { addPlace(town, ""); return; }
+    chkPlace = { ...town, name: "", id: "chk:" + town.insee + ":" + town.pc }; chkView = true;
+    renderAll();
   };
   const run = async () => {
     const my = ++seq, q = inp.value.trim();
@@ -1782,9 +1801,7 @@ function cardEl(id) {
   });
   el.addEventListener("click", (ev) => {
     const ck = ev.target.closest("[data-chk]");
-    if (ck) { const c = checking[id]; delete checking[id];
-      if (ck.dataset.chk === "save" && c) { const { id: _x, name: _n, multi: _m, ...town } = c; addPlace(town, ""); } else fillCard(el, id);
-      return; }
+    if (ck) { if (ck.dataset.chk === "save") saveCheck(); else { chkView = false; renderAll(); } return; }
     const m = ev.target.closest("[data-more]"), st = ev.target.closest("[data-star]"), fo = ev.target.closest("[data-fold]"), so = ev.target.closest("[data-sort]");
     if (so) { S.sort[id] = { k: so.dataset.sort, d: so.dataset.dir }; save(); fillCard(el, id, renderToken, `[data-sort="${so.dataset.sort}"][data-dir="${so.dataset.dir}"]`); }
     else if (m) { expanded.has(id) ? expanded.delete(id) : expanded.add(id); fillCard(el, id); }
@@ -1795,7 +1812,7 @@ function cardEl(id) {
 }
 async function fillCard(el, id, token = renderToken, refocus) {
   const body = el.querySelector(".card-b"), max = el.classList.contains("max");
-  const saved = S.places.find(p => p.id === S.active), chk = checking[id], active = chk || saved;
+  const saved = S.places.find(p => p.id === S.active), chk = chkView ? chkPlace : null, active = chk || saved;
   if (!S.places.length && !chk) { body.innerHTML = `<p class="msg">Add a place to see this card.</p>`; return; }
   try {
     const bar = chk ? `<div class="chkbar" role="status"><span class="t"><span aria-hidden="true">👁</span> Checking <b>${esc(chk.label)}</b>, not saved</span><button type="button" class="sv" data-chk="save">Save</button><button type="button" data-chk="back">${saved && !comparing() ? "Back to " + esc(placeName(saved)) : "Back"}</button></div>` : "";
@@ -1889,7 +1906,7 @@ if (window.Sortable) {
     const dom = [...$("grid").children].map(c => c.dataset.id);
     S.order = dom.concat(S.order.filter(id => !dom.includes(id))); save();
   } });
-  Sortable.create($("tabs"), { animation: 150, delay: 150, delayOnTouchOnly: true, filter: ".x", preventOnFilter: false, onEnd() {
+  Sortable.create($("tabs"), { animation: 150, delay: 150, delayOnTouchOnly: true, filter: ".x, .ck", preventOnFilter: false, onEnd() {
     const dom = [...$("tabs").children].map(c => c.dataset.id);
     S.places = dom.map(id => S.places.find(p => p.id === id)).filter(Boolean); save(); if (comparing()) renderCards();
   } });
