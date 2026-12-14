@@ -125,6 +125,12 @@ h2{font-size:1.4rem;letter-spacing:-.02em;margin:0 0 6px}
 .home-guess .btn{padding:8px 16px}
 .home-done{margin:12px 0 4px}
 .mp{max-width:560px}
+.apano{display:flex;align-items:center;gap:8px;max-width:420px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.apano.on{border:2px solid var(--accent)}
+.apano .v{flex:1;font-size:1.3rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.apano .v.hid{color:var(--muted);letter-spacing:.12em;font-weight:500}
+.apano button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit;font-size:.9rem}
+.apano button:hover{border-color:var(--accent)}
 .mp-f{position:relative}.mp-f .inp{padding-right:48px;font-size:16px}
 [dir="rtl"] .mp-f .inp{padding-right:14px;padding-left:48px}
 .mp-geo{position:absolute;top:50%;right:6px;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:8px;background:none;color:var(--accent);cursor:pointer;display:grid;place-items:center}
@@ -601,6 +607,7 @@ body > .beta-bar{width:calc(100% - 32px);max-width:1040px}
   <section id="tab-profile" role="tabpanel" aria-labelledby="tabbtn-profile" hidden></section>
 
   <section id="tab-account" role="tabpanel" aria-labelledby="tabbtn-account" hidden>
+    <div class="sec" id="apaNoSec"></div>
     <div class="sec">
       <h2 data-t="photo"></h2>
       <div class="photo-row">
@@ -1236,7 +1243,7 @@ $("f2").addEventListener("submit", async e=>{
   const u = st.user;
   if(await Store.getReg(u.hash)){ go(1); setErr("emErr","errTaken"); $("em").setAttribute("aria-invalid","true"); return; }
   const now = new Date().toISOString();
-  const p = {uid:randomId(), emailHash:u.hash, firstName:u.first, lastName:u.last, email:u.email, country:u.country, uiLanguage:lang,
+  const p = {uid:randomId(), apaNo:newApaNo(), emailHash:u.hash, firstName:u.first, lastName:u.last, email:u.email, country:u.country, uiLanguage:lang,
              pw:u.pw, consent:u.consent, emailVerifiedAt:now, createdAt:now, photo:null,
              situation:{}, challenge:"", goals:[], dream:"", horizon:null, answers:{}, settings:{checkin:"weekly"}};
   await Store.setReg(u.hash, p.uid);
@@ -1410,7 +1417,7 @@ function renderCabinet(){
   });
   TABS.forEach(k=>$("tab-"+k).hidden = k!==st.tab);
   renderTodayTab(); renderAgentTab(); renderInboxTab(); renderJobsTab(); renderProfileTab(); renderAccountTab(); renderPrivacyTab();
-  renderHomeAsk(); renderMyPlace();
+  renderHomeAsk(); renderMyPlace(); renderApaNo();
   syncTabUrl();
 }
 function selectTab(k){ st.tab=k; renderCabinet(); $("tabbtn-"+k).focus(); }
@@ -1525,6 +1532,46 @@ function renderProfileTab(){
 }
 
 /* --- Account --- */
+/* ---------- the permanent APA number (digital ID, for calls between users later) ----------
+   9 digits: 8 random digits (the first never 0 or 1) + 1 check digit (Luhn), never changed, never reused.
+   Shown spaced like a phone number (ITU-T E.123: 847 215 390), stored, copied and dialed as digits only.
+   Private by default: hidden until the user taps Show, hidden again when they leave the tab.
+   Until the backend exists, it's made in the browser; the server will hand out and register numbers later. */
+const NO_TXT = {
+en:{t:"My APA number",s:"Your permanent number in APA, for calls between users later. It never changes. Only you can see it.",show:"Show",hide:"Hide",copy:"Copy",copied:"Copied: {n}",hidden:"Hidden number"},
+fr:{t:"Mon numéro APA",s:"Votre numéro permanent dans APA, pour les appels entre utilisateurs plus tard. Il ne change jamais. Vous seul pouvez le voir.",show:"Afficher",hide:"Masquer",copy:"Copier",copied:"Copié : {n}",hidden:"Numéro masqué"},
+zh:{t:"我的 APA 号码",s:"您在 APA 中的永久号码，以后用于用户之间的通话。它永远不会改变。只有您能看到。",show:"显示",hide:"隐藏",copy:"复制",copied:"已复制：{n}",hidden:"号码已隐藏"},
+ar:{t:"رقمي في APA",s:"رقمك الدائم في APA، للمكالمات بين المستخدمين لاحقًا. لا يتغيّر أبدًا. أنت وحدك من يراه.",show:"إظهار",hide:"إخفاء",copy:"نسخ",copied:"تم النسخ: {n}",hidden:"الرقم مخفي"}
+};
+const nt = (k, v) => { let s = (NO_TXT[lang] || NO_TXT.en)[k] ?? NO_TXT.en[k]; if (v) for (const x in v) s = s.split("{" + x + "}").join(v[x]); return s; };
+function luhnDigit(body) { let sum = 0, dbl = true; for (let i = body.length - 1; i >= 0; i--) { let d = +body[i]; if (dbl) { d *= 2; if (d > 9) d -= 9; } sum += d; dbl = !dbl; } return String((10 - sum % 10) % 10); }
+function apaNoValid(n) { n = String(n || "").replace(/\s/g, ""); return /^[2-9]\d{8}$/.test(n) && luhnDigit(n.slice(0, 8)) === n[8]; }
+function newApaNo() { const a = new Uint8Array(8); crypto.getRandomValues(a); let b = String(2 + a[0] % 8); for (let i = 1; i < 8; i++) b += String(a[i] % 10); return b + luhnDigit(b); }
+const apaNoSpaced = (n) => n.slice(0, 3) + " " + n.slice(3, 6) + " " + n.slice(6);
+async function ensureApaNo(p) { if (p && !apaNoValid(p.apaNo)) { p.apaNo = newApaNo(); try { await Store.saveProfile(p); } catch (e) {} } }
+let apaNoShown = false;
+function renderApaNo() {
+  const box = $("apaNoSec"); if (!box || !st.profile) return;
+  const p = st.profile; if (!apaNoValid(p.apaNo)) { ensureApaNo(p).then(renderApaNo); return; }
+  if (st.tab !== "account") apaNoShown = false;   // leaving the tab hides it again
+  box.textContent = "";
+  box.append(el("h2", null, nt("t")));
+  const row = el("div", "apano" + (apaNoShown ? " on" : "")); row.dir = "ltr";
+  const v = el("span", "v" + (apaNoShown ? "" : " hid"), apaNoShown ? apaNoSpaced(p.apaNo) : "●●● ●●● ●●●");
+  if (!apaNoShown) v.setAttribute("aria-label", nt("hidden"));
+  row.append(v);
+  const msg = el("p", "okmsg"); msg.setAttribute("role", "status");
+  if (apaNoShown) {
+    const cp = el("button", null, nt("copy")); cp.type = "button";
+    cp.onclick = async () => { try { await navigator.clipboard.writeText(p.apaNo); } catch (e) { const r = document.createRange(); r.selectNodeContents(v); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); } msg.textContent = "✓ " + nt("copied", { n: p.apaNo }); };
+    const hd = el("button", null, nt("hide")); hd.type = "button"; hd.onclick = () => { apaNoShown = false; renderApaNo(); box.querySelector("button")?.focus(); };
+    row.append(cp, hd);
+  } else {
+    const sh = el("button", null, nt("show")); sh.type = "button"; sh.onclick = () => { apaNoShown = true; renderApaNo(); box.querySelector("button")?.focus(); };
+    row.append(sh);
+  }
+  box.append(row, el("p", "hint", nt("s")), msg);
+}
 function renderAccountTab(){
   const p=st.profile;
   $("photoBtnTxt").textContent = p.photo ? t("photoChange") : t("photoAdd");
