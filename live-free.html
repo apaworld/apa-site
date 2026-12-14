@@ -90,6 +90,7 @@ h1{font-size:clamp(1.4rem,3vw,1.8rem);letter-spacing:-.03em;margin:14px 0 2px}
 .cfind input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .cfind .msg{margin:6px 0 0;font-size:.85rem}
 .cfind .chips{margin-top:6px}
+.sp-sug{border:1px dashed var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 10px;font:inherit;font-weight:600;cursor:pointer;margin:4px 6px 0 0}
 .chkbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 10px;padding:8px 10px;border-radius:10px;background:#fff6dc;color:#6b4a00;font-size:.9rem}
 .chkbar .t{flex:1 1 140px}
 .chkbar button{border:1px solid #e2c472;background:#fff;color:#4a3300;border-radius:8px;padding:4px 10px;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
@@ -1726,6 +1727,15 @@ async function findTowns(q) {
   }
   return out.slice(0, 24);
 }
+/* typo help: when no town has this exact name, the national address service (tolerant of spelling mistakes) proposes the closest towns */
+async function townGuess(q) {
+  try {
+    const j = await getJSON("https://api-adresse.data.gouv.fr/search/?" + new URLSearchParams({ q, type: "municipality", limit: "5", autocomplete: "0" }));
+    const n = [];
+    for (const f of j.features || []) { const c = f.properties.city || f.properties.name; if ((f.properties.score || 0) > 0.3 && c && !n.includes(c)) n.push(c); }
+    return n.slice(0, 3);
+  } catch { return []; }
+}
 function wireFind(el, id) {
   const box = el.querySelector(".cfind"), inp = box.querySelector("[data-find]"), msg = box.querySelector("[data-findmsg]"), res = box.querySelector("[data-findres]");
   const fb = el.querySelector(".find"), ab = el.querySelector(".addp");
@@ -1756,7 +1766,14 @@ function wireFind(el, id) {
     try {
       const towns = await findTowns(q);
       if (my !== seq) return;
-      if (!towns.length) { msg.textContent = "No town found. Try a postal code, e.g. 69003."; return; }
+      if (!towns.length) {
+        const g = /^\d+$/.test(q) ? [] : await townGuess(q);
+        if (my !== seq) return;
+        if (!g.length) { msg.textContent = "No town found. Try a postal code, e.g. 69003."; return; }
+        msg.textContent = "Did you mean:";
+        g.forEach(n => { const b = document.createElement("button"); b.type = "button"; b.className = "sp-sug"; b.textContent = n; b.onclick = () => { inp.value = n; run(); inp.focus(); }; res.append(b); });
+        return;
+      }
       msg.textContent = towns.length > 1 ? "Choose one:" : "";
       towns.forEach(tw => { const b = document.createElement("button"); b.type = "button"; b.textContent = tw.label + (tw.multi ? " · " + tw.pc : "") + (/^\d{5}$/.test(q) ? "" : tw.multi ? "" : " · " + tw.pc); b.onclick = () => pick(tw); res.append(b); });
     } catch (e) { if (my === seq) { msg.className = "msg err"; msg.textContent = e.message; } }
