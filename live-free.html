@@ -78,6 +78,19 @@ h1{font-size:clamp(1.4rem,3vw,1.8rem);letter-spacing:-.03em;margin:14px 0 2px}
 .ib{border:0;background:none;cursor:pointer;color:var(--muted);width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:.95rem;line-height:1;padding:0}
 .ib:hover{background:var(--soft);color:var(--ink)}
 .ib.x:hover{color:var(--err)}
+.ib.find,.ib.addp{color:var(--accent);border:1px solid var(--accent-soft)}
+.ib.find[aria-expanded="true"],.ib.addp[aria-expanded="true"]{background:var(--accent-soft)}
+.cfind{padding:10px 12px;border-bottom:1px solid var(--line);background:var(--soft)}
+.cfind input{width:100%;box-sizing:border-box;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;font-size:16px}
+.cfind input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.cfind .msg{margin:6px 0 0;font-size:.85rem}
+.cfind .chips{margin-top:6px}
+.chkbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 10px;padding:8px 10px;border-radius:10px;background:#fff6dc;color:#6b4a00;font-size:.9rem}
+.chkbar .t{flex:1 1 140px}
+.chkbar button{border:1px solid #e2c472;background:#fff;color:#4a3300;border-radius:8px;padding:4px 10px;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
+.chkbar button.sv{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+@media (prefers-color-scheme:dark){.chkbar{background:#3a3014;color:#f3dc9a}.chkbar button{background:#2a2410;color:#f3dc9a;border-color:#6b5a26}}
+.svc .d{color:var(--muted)}
 .drag{cursor:grab;touch-action:none}
 .drag:active{cursor:grabbing}
 .card-b{padding:12px 14px 14px}
@@ -1369,8 +1382,8 @@ const fuel = (p) => once("fuel:" + p.pc, async () => {
 /* Bike sharing: the town's département decides the service. Vélo'v covers Lyon and nearby towns (69),
    Vélib' covers Paris and nearby towns (75, 92, 93, 94 and a few around). */
 const SERVICES = {
-  velov: { name: "Vélo'v", city: "Lyon", src: "data.grandlyon.com" },
-  velib: { name: "Vélib'", city: "Paris", src: "opendata.paris.fr" }
+  velov: { name: "Vélo'v", city: "Lyon", src: "data.grandlyon.com", desc: "the public bicycle-sharing service of the Métropole de Lyon" },
+  velib: { name: "Vélib'", city: "Paris", src: "opendata.paris.fr", desc: "the public bicycle-sharing service of Paris and its surrounding municipalities" }
 };
 const serviceFor = (p) => { const d = String(p.insee || "").slice(0, 2);
   return d === "69" ? "velov" : ["75", "77", "78", "91", "92", "93", "94", "95"].includes(d) ? "velib" : null; };
@@ -1525,7 +1538,7 @@ const R = {
     async one(p, max) {
       const { service, list } = await bikes(p), sv = SERVICES[service];
       if (!sv) return `<p class="msg">No bike-sharing data for ${esc(p.label)} yet. For now this card covers Vélo'v (Lyon) and Vélib' (Paris).</p>`;
-      const note = `<p class="svc">${esc(p.label)} is served by <b>${sv.name}</b> (${sv.city})</p>`;
+      const note = `<p class="svc">${esc(p.label)} is served by <b>${sv.name}</b> <span class="d">(${sv.desc})</span></p>`;
       if (!list.length) return note + `<p class="msg">No ${sv.name} station is listed in ${esc(p.label)}.</p>`;
       const total = list.reduce((s, v) => s + (v.open ? v.bikes : 0), 0);
       const h = hereFor(p), dist = (v) => h && v.lat != null && v.lon != null ? distM(h.lat, h.lon, v.lat, v.lon) : null;
@@ -1608,9 +1621,9 @@ function renderTabs() {
   const ul = $("tabs"); ul.textContent = "";
   for (const p of S.places) {
     const li = document.createElement("li"); li.className = "tab" + (!comparing() && p.id === S.active ? " on" : ""); li.dataset.id = p.id;
-    li.innerHTML = `<button class="pick" aria-pressed="${!comparing() && p.id === S.active}">${esc(placeName(p))}${p.name ? `<small>${esc(p.label)}</small>` : ""}</button><button class="x" aria-label="Remove ${esc(placeName(p))}">✕</button>`;
+    li.innerHTML = `<button class="pick" aria-pressed="${!comparing() && p.id === S.active}">${esc(placeName(p))}${p.name ? `<small>${esc(p.label)}</small>` : ""}</button>${S.places.length > 1 ? `<button class="x" aria-label="Remove ${esc(placeName(p))}">✕</button>` : ""}`;
     li.querySelector(".pick").onclick = () => { S.active = p.id; tempCompare = false; save(); renderAll(); };
-    li.querySelector(".x").onclick = () => removePlace(p.id);
+    const rx = li.querySelector(".x"); if (rx) rx.onclick = () => removePlace(p.id);   // the last saved place is kept: add another one first
     ul.append(li);
   }
   $("cmpBtn").hidden = S.view === "all" || S.places.length < 2;
@@ -1620,7 +1633,7 @@ function renderTabs() {
 }
 function removePlace(id) {
   const p = S.places.find(x => x.id === id);
-  if (!p || !confirm(`Remove ${placeName(p)}?`)) return;
+  if (!p || S.places.length < 2 || !confirm(`Remove ${placeName(p)}?`)) return;
   S.places = S.places.filter(x => x.id !== id);
   if (here && here.placeId === id) { here = null; $("locMsg").hidden = true; }
   if (S.active === id) S.active = S.places[0]?.id || null;
@@ -1657,6 +1670,64 @@ $("addForm").addEventListener("submit", async (ev) => {
 });
 $("cmpBtn").onclick = () => { tempCompare = !tempCompare; renderAll(); };
 
+/* ---------- check a place in one card (🔍), or add one (+) ----------
+   Checking shows another place in that card only, without saving it (kept in memory for this visit).
+   The user then saves it, or goes back to the saved place. */
+const checking = {};   // card id → place being checked
+async function findTowns(q) {
+  q = q.trim();
+  if (/^\d{5}$/.test(q)) return lookup(q);
+  if (q.length < 2) return [];
+  const list = await getJSON("https://geo.api.gouv.fr/communes?" + new URLSearchParams({ nom: q, fields: "nom,code,codesPostaux,centre", boost: "population", limit: "6" }));
+  const out = [];
+  for (const c of list) { if (!c.centre) continue;
+    const pcs = (c.codesPostaux || []).slice(0, 20);
+    for (const pc of pcs) out.push({ pc, label: arrondissement(pc, c.nom), insee: townInsee(pc, c), lon: c.centre.coordinates[0], lat: c.centre.coordinates[1], multi: pcs.length > 1 && arrondissement(pc, c.nom) === c.nom });
+  }
+  return out.slice(0, 24);
+}
+function wireFind(el, id) {
+  const box = el.querySelector(".cfind"), inp = box.querySelector("[data-find]"), msg = box.querySelector("[data-findmsg]"), res = box.querySelector("[data-findres]");
+  const fb = el.querySelector(".find"), ab = el.querySelector(".addp");
+  let mode = "check", t = null, seq = 0;
+  ab.hidden = S.places.length >= 10;
+  const open = (m) => {
+    const same = !box.hidden && mode === m; mode = m;
+    box.hidden = same; fb.setAttribute("aria-expanded", String(!same && m === "check")); ab.setAttribute("aria-expanded", String(!same && m === "add"));
+    if (same) return;
+    inp.value = ""; res.textContent = ""; msg.className = "msg";
+    msg.textContent = m === "check" ? "Look at another place in this card. Nothing is saved." : "Add a place to your places.";
+    inp.focus();
+  };
+  const close = () => { box.hidden = true; fb.setAttribute("aria-expanded", "false"); ab.setAttribute("aria-expanded", "false"); };
+  fb.onclick = () => open("check");
+  ab.onclick = () => open("add");
+  const pick = (town) => {
+    close();
+    if (mode === "add") { delete checking[id]; addPlace(town, ""); return; }
+    checking[id] = { ...town, name: "", id: "chk:" + town.insee + ":" + town.pc };
+    fillCard(el, id);
+  };
+  const run = async () => {
+    const my = ++seq, q = inp.value.trim();
+    res.textContent = "";
+    if (q.length < 2) { msg.className = "msg"; msg.textContent = mode === "check" ? "Look at another place in this card. Nothing is saved." : "Add a place to your places."; return; }
+    msg.className = "msg"; msg.textContent = "Searching…";
+    try {
+      const towns = await findTowns(q);
+      if (my !== seq) return;
+      if (!towns.length) { msg.textContent = "No town found. Try a postal code, e.g. 69003."; return; }
+      msg.textContent = towns.length > 1 ? "Choose one:" : "";
+      towns.forEach(tw => { const b = document.createElement("button"); b.type = "button"; b.textContent = tw.label + (tw.multi ? " · " + tw.pc : "") + (/^\d{5}$/.test(q) ? "" : tw.multi ? "" : " · " + tw.pc); b.onclick = () => pick(tw); res.append(b); });
+    } catch (e) { if (my === seq) { msg.className = "msg err"; msg.textContent = e.message; } }
+  };
+  inp.addEventListener("input", () => { clearTimeout(t); t = setTimeout(run, 300); });
+  inp.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.stopPropagation(); close(); (mode === "add" ? ab : fb).focus(); }
+    else if (e.key === "Enter") { e.preventDefault(); const f = res.querySelector("button"); if (f) f.click(); else { clearTimeout(t); run(); } }
+  });
+}
+
 /* ---------- cards ---------- */
 let renderToken = 0;
 function cardEl(id) {
@@ -1664,6 +1735,8 @@ function cardEl(id) {
   el.innerHTML = `<div class="card-h">
       <button class="ib drag" aria-label="Drag to move ${CARDS[id]}" title="Drag to move">⠿</button>
       <h2>${CARDS[id]}</h2>
+      <button class="ib find" aria-expanded="false" aria-controls="cf-${id}" aria-label="Check a place in ${CARDS[id]} without saving it" title="Check a place (not saved)">🔍</button>
+      <button class="ib addp" aria-expanded="false" aria-controls="cf-${id}" aria-label="Add a place" title="Add a place">+</button>
       <button class="ib menu" aria-haspopup="menu" aria-expanded="false" aria-label="More options for ${CARDS[id]}" title="More options">⋯</button>
       <button class="ib mx" aria-label="Maximize ${CARDS[id]}" title="Maximize">⤢</button>
       <button class="ib x" aria-label="Close ${CARDS[id]}" title="Close">✕</button>
@@ -1672,7 +1745,8 @@ function cardEl(id) {
         <button role="menuitem" data-mv="1">Move later</button>
         <button role="menuitem" data-act="close">Close card</button>
       </div>
-    </div><div class="card-b"><p class="msg">Loading…</p></div>`;
+    </div><div class="cfind" id="cf-${id}" hidden><label class="sr" for="cfq-${id}">Postal code or town</label><input id="cfq-${id}" data-find autocomplete="off" enterkeyhint="search" placeholder="Postal code or town, e.g. 69003 or Villeurbanne"><p class="msg" data-findmsg aria-live="polite"></p><div class="chips" data-findres></div></div><div class="card-b"><p class="msg">Loading…</p></div>`;
+  wireFind(el, id);
   const mb = el.querySelector(".menu"), menu = el.querySelector(".cmenu");
   mb.onclick = (ev) => { ev.stopPropagation(); menu.hidden ? openMenu(el, id) : closeMenu(); };
   menu.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => { closeMenu(false); moveCard(id, +b.dataset.mv); });
@@ -1690,6 +1764,10 @@ function cardEl(id) {
     bikeQ = ev.target.value; clearTimeout(bikeQT); bikeQT = setTimeout(() => fillCard(el, id, renderToken, "[data-bikesearch]"), 150);
   });
   el.addEventListener("click", (ev) => {
+    const ck = ev.target.closest("[data-chk]");
+    if (ck) { const c = checking[id]; delete checking[id];
+      if (ck.dataset.chk === "save" && c) { const { id: _x, name: _n, multi: _m, ...town } = c; addPlace(town, ""); } else fillCard(el, id);
+      return; }
     const m = ev.target.closest("[data-more]"), st = ev.target.closest("[data-star]"), fo = ev.target.closest("[data-fold]"), so = ev.target.closest("[data-sort]");
     if (so) { S.sort[id] = { k: so.dataset.sort, d: so.dataset.dir }; save(); fillCard(el, id, renderToken, `[data-sort="${so.dataset.sort}"][data-dir="${so.dataset.dir}"]`); }
     else if (m) { expanded.has(id) ? expanded.delete(id) : expanded.add(id); fillCard(el, id); }
@@ -1700,13 +1778,14 @@ function cardEl(id) {
 }
 async function fillCard(el, id, token = renderToken, refocus) {
   const body = el.querySelector(".card-b"), max = el.classList.contains("max");
-  const active = S.places.find(p => p.id === S.active);
-  if (!S.places.length) { body.innerHTML = `<p class="msg">Add a place to see this card.</p>`; return; }
+  const saved = S.places.find(p => p.id === S.active), chk = checking[id], active = chk || saved;
+  if (!S.places.length && !chk) { body.innerHTML = `<p class="msg">Add a place to see this card.</p>`; return; }
   try {
-    const html = comparing() ? await R[id].all(S.places) : await R[id].one(active, max);
+    const bar = chk ? `<div class="chkbar" role="status"><span class="t"><span aria-hidden="true">👁</span> Checking <b>${esc(chk.label)}</b>, not saved</span><button type="button" class="sv" data-chk="save">Save</button><button type="button" data-chk="back">${saved && !comparing() ? "Back to " + esc(placeName(saved)) : "Back"}</button></div>` : "";
+    const html = bar + (chk ? await R[id].one(chk, max) : comparing() ? await R[id].all(S.places) : await R[id].one(active, max));
     if (token !== renderToken && !max) return;
     const sc = body.querySelector(".scroll")?.scrollTop || 0;
-    const src = typeof R[id].src === "function" ? R[id].src(comparing() ? null : active) : R[id].src;
+    const src = typeof R[id].src === "function" ? R[id].src(comparing() && !chk ? null : active) : R[id].src;
     body.innerHTML = html + (src ? `<p class="src">Source: ${src}</p>` : "");
     LOC.digitizeEl(body);
     const box = body.querySelector(".scroll"); if (box) box.scrollTop = sc;
