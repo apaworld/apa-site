@@ -1688,7 +1688,10 @@ function addPlace(t, name, keepActive) {   // keepActive: saving a checked place
   else { const p = { ...t, name: name || "", id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) }; S.places.push(p); if (!keepActive || !S.active) S.active = p.id; }
   tempCompare = false; save(); closeAdd(); renderAll();
 }
-function openAdd() { $("addForm").hidden = false; $("addMsg").textContent = ""; $("addMsg").className = "msg"; $("addChips").textContent = ""; $("addPc").value = ""; $("addName").value = ""; $("addPc").focus(); }
+/* the user's saved place (My place, in their APA account on this browser): pre-filled in postal-code boxes, selected so typing replaces it */
+function savedHome() { try { const uid = localStorage.getItem("apa_session"); const p = uid && (JSON.parse(localStorage.getItem("apa_profiles") || "{}")[uid]); return p && p.home && p.home.cc === "FR" ? p.home : null; } catch { return null; } }
+function prefillBox(input, value) { input.value = value || ""; if (!value) return; let first = true; input.addEventListener("focus", function f() { if (first) { first = false; setTimeout(() => input.select(), 0); input.removeEventListener("focus", f); } }); }
+function openAdd() { $("addForm").hidden = false; $("addMsg").textContent = ""; $("addMsg").className = "msg"; $("addChips").textContent = ""; const h = savedHome(); prefillBox($("addPc"), h && !S.places.some(p => p.pc === h.pc) ? h.pc : ""); $("addName").value = ""; $("addPc").focus(); }
 function closeAdd() { if ($("addForm").hidden) return; $("addForm").hidden = true; $("addBtn").focus(); }
 $("addBtn").onclick = openAdd;
 $("addCancel").onclick = closeAdd;
@@ -1731,7 +1734,7 @@ function wireFind(el, id) {
     const same = !box.hidden && mode === m; mode = m;
     box.hidden = same; fb.setAttribute("aria-expanded", String(!same && m === "check")); ab.setAttribute("aria-expanded", String(!same && m === "add"));
     if (same) return;
-    inp.value = ""; res.textContent = ""; msg.className = "msg";
+    const h = savedHome(); prefillBox(inp, h ? h.pc : ""); res.textContent = ""; msg.className = "msg";
     msg.textContent = m === "check" ? "Look at another place in this card. Nothing is saved." : "Add a place to your places.";
     inp.focus();
   };
@@ -1915,8 +1918,9 @@ if (window.Sortable) {
 function renderAll() { renderTabs(); renderCards(); if (!window.Sortable) document.querySelectorAll(".drag").forEach(b => b.hidden = true); }
 async function start() {
   if (!S.places.length) {
-    renderTabs(); $("grid").innerHTML = `<p class="msg">Loading Lyon 2e as a first example…</p>`;
-    try { addPlace((await lookup("69002"))[0], ""); return; }
+    const h = savedHome(), pc = h && /^\d{5}$/.test(h.pc) ? h.pc : "69002";   // the user's own place first, otherwise Lyon 2e as an example
+    renderTabs(); $("grid").innerHTML = `<p class="msg">Loading ${pc === "69002" && !h ? "Lyon 2e as a first example" : esc(h.area || h.city || pc)}…</p>`;
+    try { const ts = await lookup(pc); addPlace(ts.find(t => h && t.label === h.area) || ts[0], ""); return; }
     catch (e) { $("grid").innerHTML = `<p class="msg err">The first place could not be loaded: ${esc(e.message)}. Use “+ Add a place”.</p>`; return; }
   }
   if (!S.places.some(p => p.id === S.active)) S.active = S.places[0].id;

@@ -1840,6 +1840,11 @@ priv:"يبقى عنوانك خاصًا. يُستخدم فقط للمعلومات
 needCity:"أدخل مدينتك على الأقل.",searching:"جارٍ البحث…",mpT:"مكاني",mpS:"اختياري. عنوانك يجعل المعلومات المحلية أدق: الطقس، الوظائف القريبة، محطات Vélo'v. ليس إلزاميًا أبدًا.",cur:"محفوظ: {line}",del:"حذف",delOk:"تم الحذف.",err:"لم ينجح الحفظ. حاول مرة أخرى."}
 };
 const mt = (k, v) => { let s = (MP_TXT[lang] || MP_TXT.en)[k] ?? MP_TXT.en[k] ?? k; if (v) for (const x in v) s = s.split("{" + x + "}").join(v[x]); return s; };
+const homeAddr = (h) => h ? [[h.num, h.street].filter(Boolean).join(" "), [h.pc, h.city].filter(Boolean).join(" ")].filter(Boolean).join(", ") : "";
+function prefillBox(input, value) {   // saved address/city in the box; first click selects it all, so typing replaces it
+  if (!input || !value || input.value) return; input.value = value;
+  let first = true; input.addEventListener("focus", () => { if (first) { first = false; setTimeout(() => input.select(), 0); } });
+}
 const SHORT_CC = { GB: "UK", US: "USA", AE: "UAE" };   // common short names, in English
 const ccName = (c) => lang === "en" && SHORT_CC[c] ? SHORT_CC[c] : countryName(c, lang);
 const ADDR = { search: ["https://data.geopf.fr/geocodage/search", "https://api-adresse.data.gouv.fr/search/"], reverse: ["https://data.geopf.fr/geocodage/reverse", "https://api-adresse.data.gouv.fr/reverse/"] };
@@ -1885,6 +1890,7 @@ function placeForm(onSaved, extra) {
   q.dir = "auto"; q.setAttribute("aria-autocomplete", "list"); q.setAttribute("aria-controls", "mpL" + n);
   const gb = el("button", "mp-geo"); gb.type = "button"; gb.innerHTML = GEO_SVG; gb.title = mt("geo"); gb.setAttribute("aria-label", mt("geo"));
   fw.append(lab, q, gb);
+  if (st.profile && st.profile.home) prefillBox(q, homeAddr(st.profile.home));
   const list = el("div", "mp-list"); list.id = "mpL" + n; list.hidden = true;
   const ask = el("div", "mp-ask"); ask.hidden = true; ask.setAttribute("role", "group"); ask.setAttribute("aria-label", mt("geoT"));
   ask.append(el("p", "mp-askt", mt("geoT")), el("p", "mp-txt", mt("geoS")));
@@ -2177,8 +2183,7 @@ function renderMapTab() {
   const lab = el("label", "sr", mpt("ph")); lab.htmlFor = "mpQ";
   const q = document.createElement("input"); q.className = "inp"; q.id = "mpQ"; q.type = "search"; q.placeholder = mpt("ph"); q.maxLength = 120; q.dir = "auto"; q.autocomplete = "off";
   const hm = st.profile.home;   // the saved address starts in the box: keep it, or type to replace it (all selected on first click)
-  if (hm && (hm.street || hm.city)) q.value = [[hm.num, hm.street].filter(Boolean).join(" "), [hm.pc, hm.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
-  let firstFocus = true; q.addEventListener("focus", () => { if (firstFocus && q.value) { firstFocus = false; setTimeout(() => q.select(), 0); } });
+  if (hm && (hm.street || hm.city)) prefillBox(q, homeAddr(hm));
   const go = el("button", "btn", mpt("go")); go.type = "submit";
   f.append(lab, q, go); f.onsubmit = (e) => { e.preventDefault(); const v = q.value.trim(); if (v.length >= 2) runSearch("text", v); };
   const cats = el("div", "chips mp-cats");
@@ -2230,7 +2235,8 @@ function renderJobsTab(){
   const q=document.createElement("input"); q.type="text"; q.value=jobsSt.q; q.placeholder=t("jobsWhatPh"); q.maxLength=100; q.autocomplete="off";
   const cc=document.createElement("select");
   JOBS_CC.forEach(c=>{ const o=document.createElement("option"); o.value=c; let n=c.toUpperCase(); try{ n=countryName(c==="gb"?"GB":c.toUpperCase(),lang)||n; }catch(e){} o.textContent=n; if(c===jobsSt.cc) o.selected=true; cc.appendChild(o); });
-  const city=document.createElement("input"); city.type="text"; city.value=jobsSt.city; city.placeholder=t("jobsWherePh"); city.maxLength=80; city.autocomplete="off";
+  const city=document.createElement("input"); city.type="text";
+  if(jobsSt.city && st.profile.home && jobsSt.city===st.profile.home.city) prefillBox(city, jobsSt.city); else city.value=jobsSt.city; city.placeholder=t("jobsWherePh"); city.maxLength=80; city.autocomplete="off";
   const btn=el("button","btn",t("jobsBtn")); btn.type="submit";
   const msg=el("p","err"); msg.id="jobsMsg"; msg.setAttribute("role","status");
   const row=el("div","row"); row.append(fld("jobsCc",t("jobsCountry"),cc), fld("jobsCity",t("jobsWhere"),city));
