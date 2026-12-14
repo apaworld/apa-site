@@ -1905,6 +1905,10 @@ function homeLine(h) {
 }
 async function saveHome(home) {
   const p = st.profile; if (!p) return;
+  if (home && home.lat == null && home.cc === "FR" && home.city) {
+    try { const j = await addrGet("search", { q: homeAddr(home), limit: "1" }); const f = (j.features || [])[0];
+      if (f) { const c = f.geometry.coordinates; home.lat = r3(c[1]); home.lon = r3(c[0]); if (!home.area || home.area === home.city) home.area = cityArea(home.pc || f.properties.postcode, home.city); } } catch (e) {}
+  }
   p.home = home; p.homeAsked = true; await Store.saveProfile(p);
   try { if (typeof LOC !== "undefined" && LOC.setHome && home && home.lat != null) LOC.setHome({ name: home.city, cc: home.cc, lat: home.lat, lon: home.lon }); } catch (e) {}
 }
@@ -2208,9 +2212,10 @@ function drawMine() {
 }
 function renderMapTab() {
   const box = $("tab-map"); if (!box || !st.profile) return;
-  if (MP.built === lang + "|" + (st.profile.uid || "")) { if (st.tab === "map" && MP.map) setTimeout(() => MP.map.invalidateSize(), 50); return; }
+  const hk = (h => h ? [h.lat, h.lon, homeAddr(h)].join(",") : "")(st.profile.home);
+  if (MP.built === lang + "|" + (st.profile.uid || "") + "|" + hk) { if (st.tab === "map" && MP.map) setTimeout(() => MP.map.invalidateSize(), 50); return; }
   const sameUser = MP.built.split("|")[1] === (st.profile.uid || "");
-  MP.built = lang + "|" + (st.profile.uid || ""); MP.map = null; box.textContent = "";
+  MP.built = lang + "|" + (st.profile.uid || "") + "|" + hk; MP.map = null; box.textContent = "";
   if (!sameUser) { MP.results = []; MP.last = null; MP.here = null; }   // another account in the same window starts fresh
   box.append(el("h2", "tab-h", T[lang].tabMap || "Map"));
   const f = document.createElement("form"); f.className = "mp-search"; f.setAttribute("role", "search");
