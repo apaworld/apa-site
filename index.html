@@ -194,6 +194,16 @@ textarea.inp{min-height:84px;resize:vertical}
 fieldset{border:0;padding:0;margin:0 0 20px;min-width:0}
 legend{font-size:.88rem;font-weight:600;margin-bottom:8px;padding:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
+.jw-box{margin:-6px 0 18px}
+.jw-add{border:1.5px dashed var(--accent);background:none;color:var(--accent);border-radius:12px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;width:100%;text-align:start}
+.jw-add small{color:var(--muted);font-weight:500}
+.jw{border:1.5px solid var(--accent);border-radius:12px;padding:14px}
+.jw-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.jw-sugg{margin:8px 0 0}.jw-s,.jw-cc{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
+.jw-s:hover,.jw-cc:hover{border-color:var(--accent)}.jw-cc{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.jw-where{margin:14px 0 6px}.jw-where small{color:var(--muted);font-weight:500}
+.jw-row{align-items:center;margin-bottom:8px}
+.jw-km{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--paper);color:var(--ink);font:inherit;font-size:.9rem}
 .chip{position:relative}
 .chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
 .chip span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.92rem;transition:background .12s,border-color .12s}
@@ -1261,6 +1271,74 @@ $("f2").addEventListener("submit", async e=>{
 });
 
 /* ============ steps 3 & 4: situation and goals (sign-up and edit) ============ */
+/* ---------- registration, Situation step: the job the user is looking for, and where (optional) ---------- */
+const JW_TXT = {
+en:{add:"I'm looking for a job",opt:"(optional)",q:"Which job are you looking for?",ph:"e.g. waiter, nurse, developer",where:"Where?",many:"(you can pick several)",near:"Near my home",country:"Anywhere in {c}",abroad:"Abroad",addC:"Country",note:"Your agent will show you matching offers in “Jobs”. “Near my home” uses your place, which you can give just after signing up.",close:"Remove",mine:"My job search"},
+fr:{add:"Je cherche un emploi",opt:"(facultatif)",q:"Quel métier cherchez-vous ?",ph:"ex. serveur, infirmier, développeur",where:"Où ?",many:"(plusieurs choix possibles)",near:"Près de chez moi",country:"Partout en {c}",abroad:"À l’étranger",addC:"Pays",note:"Votre agent vous montrera les offres dans « Emploi ». « Près de chez moi » utilise votre lieu, que vous pourrez indiquer juste après l’inscription.",close:"Retirer",mine:"Ma recherche"},
+zh:{add:"我在找工作",opt:"（可选）",q:"您在找什么工作？",ph:"例如：服务员、护士、开发人员",where:"地点？",many:"（可多选）",near:"我家附近",country:"{c}全国",abroad:"国外",addC:"国家",note:"您的智能体会在“工作”中为您显示匹配的职位。“我家附近”使用您的地点，注册后即可填写。",close:"移除",mine:"我的求职"},
+ar:{add:"أبحث عن عمل",opt:"(اختياري)",q:"ما الوظيفة التي تبحث عنها؟",ph:"مثال: نادل، ممرض، مطوّر",where:"أين؟",many:"(يمكنك اختيار أكثر من خيار)",near:"قرب منزلي",country:"في كل {c}",abroad:"في الخارج",addC:"بلد",note:"سيعرض لك وكيلك العروض المناسبة في «الوظائف». «قرب منزلي» يستخدم مكانك، الذي يمكنك إدخاله بعد التسجيل مباشرة.",close:"إزالة",mine:"بحثي عن عمل"}
+};
+const jw = (k, v) => { let s = (JW_TXT[lang] || JW_TXT.en)[k] ?? JW_TXT.en[k]; if (v) for (const x in v) s = s.split("{" + x + "}").join(v[x]); return s; };
+const JOB_SUGG = {   // a few common jobs per language; the user can always type any other job
+en:["Waiter / Waitress","Nurse","Software developer","Sales assistant","Driver","Cook","Cleaner","Accountant","Teacher","Care assistant","Warehouse worker","Receptionist","Electrician","Customer service","Security guard","Hairdresser","Plumber","Childcare worker","Administrative assistant","Delivery driver","Home care"],
+fr:["Serveur / Serveuse","Infirmier / Infirmière","Développeur / Développeuse","Vendeur / Vendeuse","Chauffeur","Cuisinier / Cuisinière","Agent d’entretien","Comptable","Enseignant / Enseignante","Aide-soignant / Aide-soignante","Préparateur de commandes","Réceptionniste","Électricien","Service client","Agent de sécurité","Coiffeur / Coiffeuse","Plombier","Auxiliaire de puériculture","Assistant administratif","Livreur / Livreuse","Services à la personne"],
+zh:["服务员","护士","软件开发人员","销售员","司机","厨师","保洁员","会计","教师","护理员","仓库工人","前台接待","电工","客户服务","保安","美发师","水管工","保育员","行政助理","快递员","家政服务"],
+ar:["نادل / نادلة","ممرض / ممرضة","مطوّر برمجيات","مساعد مبيعات","سائق","طبّاخ","عامل نظافة","محاسب","معلّم","مساعد رعاية","عامل مستودع","موظف استقبال","كهربائي","خدمة العملاء","حارس أمن","مصفّف شعر","سبّاك","مربّي أطفال","مساعد إداري","عامل توصيل","خدمات منزلية"]
+};
+/* the words sent to the job search: a picked suggestion is searched in the language of the country searched */
+const FR_JOBS = ["fr","be","ch"];
+function jobQuery(jwp, cc) {
+  if (!jwp) return "";
+  const list = jwp.key != null ? (FR_JOBS.includes(cc) ? JOB_SUGG.fr : JOB_SUGG.en) : null;
+  const term = list && list[jwp.key] ? list[jwp.key] : jwp.q;
+  return term.split(" / ")[0].trim();   // "Serveur / Serveuse" → "Serveur"
+}
+function jwState() { st.jobWish = st.jobWish || { open: false, q: "", near: true, km: 20, country: false, abroad: [] }; return st.jobWish; }
+function renderJobWish(box) {
+  const w = jwState(), seeking = readGroup("sit_employment", false) === "seeking" || st.sit.employment === "seeking";
+  if (seeking) w.open = true;
+  box.textContent = "";
+  if (!w.open) {
+    const b = el("button", "jw-add"); b.type = "button"; b.append(document.createTextNode("+ " + jw("add") + " "), el("small", null, jw("opt")));
+    b.onclick = () => { w.open = true; renderJobWish(box); box.querySelector("input")?.focus(); };
+    box.append(b); return;
+  }
+  const card = el("div", "jw");
+  const h = el("div", "jw-h"); const lb = el("label", "lbl", jw("q")); lb.htmlFor = "jwQ"; h.append(lb);
+  if (!seeking) { const x = el("button", "link", jw("close")); x.type = "button"; x.onclick = () => { Object.assign(w, { open: false, q: "", abroad: [] }); renderJobWish(box); }; h.append(x); }
+  const q = document.createElement("input"); q.className = "inp"; q.id = "jwQ"; q.type = "text"; q.maxLength = 100; q.autocomplete = "off"; q.dir = "auto"; q.placeholder = jw("ph"); q.value = w.q;
+  const sg = el("div", "chips jw-sugg");
+  const fill = () => { sg.textContent = ""; const v = norm(q.value); if (v.length < 2) return;
+    (JOB_SUGG[lang] || JOB_SUGG.en).filter(s => norm(s).split(/[\s/’'-]+/).some(wd => wd.startsWith(v)) || norm(s).startsWith(v)).slice(0, 4).forEach(s => {
+      const b = el("button", "jw-s", s); b.type = "button"; b.onclick = () => { q.value = s; w.q = s; w.key = (JOB_SUGG[lang] || JOB_SUGG.en).indexOf(s); sg.textContent = ""; }; sg.append(b); }); };
+  q.oninput = () => { w.q = q.value.trim(); w.key = null; fill(); };
+  card.append(h, q, sg);
+  card.append(el("p", "lbl jw-where", jw("where") + " "), el("span"));
+  card.querySelector(".jw-where").append(el("small", null, jw("many")));
+  const chip = (txt, on, fn) => { const l = el("label", "chip"); const i = document.createElement("input"); i.type = "checkbox"; i.checked = on; i.onchange = () => fn(i.checked); l.append(i, el("span", null, txt)); return l; };
+  const homeCc = (st.profile && st.profile.country) || "FR";
+  const row1 = el("div", "chips jw-row");
+  const km = document.createElement("select"); km.className = "jw-km"; km.setAttribute("aria-label", jw("near"));
+  [5, 10, 20, 50, 100].forEach(n => { const o = document.createElement("option"); o.value = n; o.textContent = n + " km"; if (n === w.km) o.selected = true; km.append(o); });
+  km.onchange = () => { w.km = +km.value; }; km.disabled = !w.near;
+  row1.append(chip(jw("near"), w.near, (v) => { w.near = v; km.disabled = !v; }), km, chip(jw("country", { c: ccName(homeCc) }), w.country, (v) => { w.country = v; }));
+  const row2 = el("div", "chips jw-row");
+  const drawAbroad = () => {
+    row2.textContent = "";
+    row2.append(chip(jw("abroad"), w.abroad.length > 0 || w.abroadOpen, (v) => { w.abroadOpen = v; if (!v) w.abroad = []; drawAbroad(); }));
+    if (!(w.abroad.length > 0 || w.abroadOpen)) return;
+    w.abroad.forEach(c => { const b = el("button", "jw-cc"); b.type = "button"; b.dir = "auto"; b.textContent = ccName(c) + " " + flagOf(c) + " ✕"; b.setAttribute("aria-label", jw("close") + " " + ccName(c)); b.onclick = () => { w.abroad = w.abroad.filter(x => x !== c); drawAbroad(); }; row2.append(b); });
+    const sel = document.createElement("select"); sel.className = "jw-km"; sel.setAttribute("aria-label", jw("addC"));
+    const o0 = document.createElement("option"); o0.value = ""; o0.textContent = "+ " + jw("addC"); sel.append(o0);
+    JOBS_CC.map(c => c === "gb" ? "GB" : c.toUpperCase()).filter(c => c !== homeCc && !w.abroad.includes(c)).map(c => [c, ccName(c)]).sort((a, b) => a[1].localeCompare(b[1], lang))
+      .forEach(([c, n]) => { const o = document.createElement("option"); o.value = c; o.textContent = n + " " + flagOf(c); sel.append(o); });
+    sel.onchange = () => { if (sel.value) { w.abroad.push(sel.value); drawAbroad(); row2.querySelector("select")?.focus(); } };
+    row2.append(sel);
+  };
+  drawAbroad();
+  card.append(row1, row2, el("p", "hint", jw("note")));
+  box.append(card);
+}
 function chipGroup(legendKey, name, opts, multi, labelFn, selected){
   const fs=document.createElement("fieldset"); const lg=document.createElement("legend"); lg.textContent=t(legendKey); fs.appendChild(lg);
   const wrap=document.createElement("div"); wrap.className="chips";
@@ -1283,7 +1361,8 @@ function captureChoices(){
 function renderChoiceGroups(){
   captureChoices();
   const sg=$("sitGroups"); sg.textContent="";
-  SIT.forEach(g=>sg.appendChild(chipGroup(g.key, "sit_"+g.key, g.opts, g.multi, o=>t(o), st.sit[g.key])));
+  SIT.forEach(g=>{ sg.appendChild(chipGroup(g.key, "sit_"+g.key, g.opts, g.multi, o=>t(o), st.sit[g.key]));
+    if(g.key==="employment"){ const jb=el("div","jw-box"); jb.id="jobWish"; sg.appendChild(jb); renderJobWish(jb); } });
   const gg=$("goalGroups"); gg.textContent="";
   gg.appendChild(chipGroup("social","g_social",GOALS.social,true,o=>t("g_"+o),st.goals));
   gg.appendChild(chipGroup("economic","g_economic",GOALS.economic,true,o=>t("g_"+o),st.goals));
@@ -1291,10 +1370,12 @@ function renderChoiceGroups(){
 }
 function loadChoices(p){
   st.sit = JSON.parse(JSON.stringify(p.situation||{})); st.goals=[...(p.goals||[])]; st.horizon=p.horizon||null;
+  st.jobWish = p.jobWish ? Object.assign({open:true}, JSON.parse(JSON.stringify(p.jobWish))) : null;
   $("challenge").value=p.challenge||""; $("dream").value=p.dream||"";
   $("sitGroups").textContent=""; renderChoiceGroups();
 }
 $("goalGroups").addEventListener("change", ()=>setErr("goalErr"));
+$("sitGroups").addEventListener("change", e=>{ if(e.target.name==="sit_employment"){ st.sit.employment=e.target.value; const jb=$("jobWish"); if(jb && e.target.value==="seeking" && !jwState().open) renderJobWish(jb); } });
 $("f3").addEventListener("submit", e=>{ e.preventDefault(); captureChoices(); st.challenge=$("challenge").value.trim(); go(4); });
 $("back4").onclick = ()=>{ captureChoices(); st.dream=$("dream").value.trim(); go(3); };
 $("cancelEdit").onclick = ()=>{ st.editing=false; openCabinet("profile"); };
@@ -1303,6 +1384,8 @@ $("f4").addEventListener("submit", async e=>{
   if(!st.goals.length){ setErr("goalErr","errGoal"); $("goalGroups").querySelector("input").focus(); return; }
   const p = st.profile;
   Object.assign(p, {situation:st.sit, challenge:$("challenge").value.trim(), goals:st.goals, dream:$("dream").value.trim(), horizon:st.horizon});
+  const jwv = st.jobWish; p.jobWish = jwv && jwv.open && jwv.q ? {q:jwv.q, key:(jwv.key>=0?jwv.key:null), near:!!jwv.near, km:jwv.km||20, country:!!jwv.country, abroad:[...(jwv.abroad||[])]} : null;   // only kept if a job was typed
+  if(p.jobWish && !(p.goals||[]).includes("job")) {}   // goals stay the user's own choice
   await Store.saveProfile(p);
   const wasEditing = st.editing; st.editing=false;
   openCabinet(wasEditing ? "profile" : "today");
@@ -1900,7 +1983,10 @@ function renderMyPlace() {
 function renderJobsTab(){
   const box=$("tab-jobs"); if(!box || !st.profile) return;
   if(!jobsSt.cc){ const c=(st.profile.country||"").toLowerCase(); jobsSt.cc = JOBS_CC.includes(c) ? c : (c==="uk"?"gb":"fr"); }
-  const hm=st.profile.home; if(hm && hm.city && !jobsSt.city && !jobsSt.homeUsed){ jobsSt.city=hm.city; jobsSt.homeUsed=true; const hc=(hm.cc||"").toLowerCase(); if(JOBS_CC.includes(hc)) jobsSt.cc=hc; }   // My place fills the city once
+  const jwp=st.profile.jobWish; if(jwp && jwp.q && !jobsSt.q && !jobsSt.wishUsed){ jobsSt.wishUsed=true; jobsSt.autoRun=true;
+    if(jwp.abroad && jwp.abroad.length && !jwp.near && !jwp.country){ const c=jwp.abroad[0].toLowerCase(); jobsSt.cc = c==="uk"?"gb":c; jobsSt.homeUsed=true; } }
+  if(jwp && jwp.q && jobsSt.autoRun && !jobsSt.q) jobsSt.q = jobQuery(jwp, jobsSt.cc);
+  const hm=st.profile.home; if(hm && hm.city && !jobsSt.city && !jobsSt.homeUsed && (!jwp || jwp.near !== false)){ jobsSt.city=hm.city; jobsSt.homeUsed=true; const hc=(hm.cc||"").toLowerCase(); if(JOBS_CC.includes(hc)) jobsSt.cc=hc; }   // My place fills the city once
   box.textContent="";
   box.appendChild(el("h2","tab-h",t("jobsTitle")));
   box.appendChild(el("p","note",t("jobsSub")));
@@ -1918,7 +2004,17 @@ function renderJobsTab(){
   form.onsubmit = (e)=>{ e.preventDefault(); jobsSt.q=q.value.trim(); jobsSt.cc=cc.value; jobsSt.city=city.value.trim();
     if(!jobsSt.q){ msg.textContent=t("jobsNeedQ"); q.focus(); return; } searchJobs(); };
   box.appendChild(form);
+  if(jwp && jwp.q && jwp.abroad && jwp.abroad.length){   // quick switch between the countries of the user's job search
+    const row=el("div","chips jw-row"); row.append(el("span","lbl",jw("mine")+":"));
+    const homeCc=(st.profile.country||"FR");
+    const opts=[...(jwp.near||jwp.country?[homeCc]:[]), ...jwp.abroad].filter((c,i,a)=>a.indexOf(c)===i);
+    opts.forEach(c=>{ const v=c==="GB"?"gb":c.toLowerCase(); if(!JOBS_CC.includes(v)) return;
+      const b=el("button","jw-s"+(jobsSt.cc===v?" jw-cc":""),ccName(c)+" "+flagOf(c)); b.type="button";
+      b.onclick=()=>{ jobsSt.cc=v; jobsSt.q=jobQuery(jwp, v); if(c!==homeCc) jobsSt.city=""; else if(st.profile.home) jobsSt.city=st.profile.home.city||""; renderJobsTab(); searchJobs(); }; row.append(b); });
+    box.insertBefore(row, form);
+  }
   const res=el("div"); res.id="jobsRes"; box.appendChild(res); drawJobs();
+  if(jobsSt.autoRun && jobsSt.q){ jobsSt.autoRun=false; searchJobs(); }   // offers shown straight away from the job given at sign-up
 }
 async function searchJobs(){
   jobsSt.state="loading"; drawJobs();
