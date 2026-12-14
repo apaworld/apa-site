@@ -125,6 +125,30 @@ h2{font-size:1.4rem;letter-spacing:-.02em;margin:0 0 6px}
 .home-guess .btn{padding:8px 16px}
 .home-done{margin:12px 0 4px}
 .mp{max-width:560px}
+/* Map tab */
+.mp-search{display:flex;gap:8px;margin:0 0 10px}.mp-search .inp{flex:1;font-size:16px}.mp-search .btn{padding:10px 18px}
+.mp-cats{margin:0 0 8px}.mp-cat{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.88rem;cursor:pointer}
+.mp-cat:hover{border-color:var(--accent)}.mp-cat[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.mp-tools{margin:0 0 10px;font-size:.9rem}
+.mp-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:760px){.mp-grid{grid-template-columns:1fr}}
+.mp-mapw{position:relative}.mp-map{height:440px;border-radius:12px;border:1px solid var(--line);overflow:hidden;z-index:0}
+@media (max-width:760px){.mp-map{height:300px}}
+.mp-area{white-space:nowrap;position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:500;border:0;border-radius:999px;background:var(--paper);color:var(--accent);font-weight:700;padding:7px 14px;box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:pointer}
+.mp-info{margin:0 0 6px}.mp-list{list-style:none;margin:0;padding:0;max-height:440px;overflow:auto}
+.mp-r{border-top:1px solid var(--line)}.mp-r.on{background:var(--accent-soft)}
+.mp-rh{display:flex;gap:10px;align-items:flex-start;padding:9px 6px;cursor:pointer}
+.mp-n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:.8rem;display:grid;place-items:center}
+.mp-rt{flex:1;min-width:0}.mp-rt b{display:block}.mp-rt small{display:block;color:var(--muted)}.mp-rt .mp-d{color:var(--ink);font-size:.82rem}
+.mp-star{border:0;background:none;font-size:1.3rem;line-height:1;color:var(--muted);cursor:pointer;padding:2px 4px}.mp-star.on{color:#e0a100}
+.mp-more{padding:0 8px 10px 40px;font-size:.88rem}.mp-more p{margin:2px 0}.mp-more a{color:var(--accent)}
+.mp-pin{display:grid;place-items:center;width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#2a3fe0;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.mp-pin b{transform:rotate(45deg);color:#fff;font-size:.75rem}
+.mp-home{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0f7d55;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);font-size:.9rem}
+.mp-minebox{margin-top:18px}.mp-minebox h3{margin:0 0 6px;font-size:1rem}
+.mp-mine{list-style:none;margin:0;padding:0}.mp-mine li{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding:8px 0}
+.mp-go{flex:1;text-align:start;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;padding:0;min-width:160px}.mp-go b{display:block}.mp-go small{color:var(--muted)}
+.mp-rn{max-width:260px}
 .apano{display:flex;align-items:center;gap:8px;max-width:420px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
 .apano.on{border:2px solid var(--accent)}
 .apano .v{flex:1;font-size:1.3rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}
@@ -621,6 +645,7 @@ body > .beta-bar{width:calc(100% - 32px);max-width:1040px}
   <section id="tab-agent" role="tabpanel" aria-labelledby="tabbtn-agent" hidden></section>
   <section id="tab-inbox" role="tabpanel" aria-labelledby="tabbtn-inbox" hidden></section>
   <section id="tab-jobs" role="tabpanel" aria-labelledby="tabbtn-jobs" hidden></section>
+  <section id="tab-map" role="tabpanel" aria-labelledby="tabbtn-map" hidden></section>
   <section id="tab-profile" role="tabpanel" aria-labelledby="tabbtn-profile" hidden></section>
 
   <section id="tab-account" role="tabpanel" aria-labelledby="tabbtn-account" hidden>
@@ -1454,7 +1479,7 @@ const DOMAINS = [
   {key:"health",   soon:true},
   {key:"learning", soon:true}
 ];
-const TABS = ["today","agent","inbox","jobs","profile","account","place","privacy"];
+const TABS = ["today","agent","inbox","jobs","map","profile","account","place","privacy"];
 /* Each Cabinet tab has its own address: apaworld.org/today, /profile, /privacy ...
    A shared link opens that tab (after sign-in if needed). Old links like #/profile still work. */
 function hashTab(){
@@ -1507,7 +1532,7 @@ function renderCabinet(){
   });
   TABS.forEach(k=>$("tab-"+k).hidden = k!==st.tab);
   renderTodayTab(); renderAgentTab(); renderInboxTab(); renderJobsTab(); renderProfileTab(); renderAccountTab(); renderPrivacyTab();
-  renderHomeAsk(); renderMyPlace(); renderApaNo(); renderTabTools();
+  renderHomeAsk(); renderMyPlace(); renderApaNo(); renderTabTools(); renderMapTab();
   syncTabUrl();
 }
 /* ---------- tab order: each person places the tabs as they like (saved in the account) ---------- */
@@ -1979,6 +2004,213 @@ function renderMyPlace() {
     cur.append(d); box.append(cur);
   }
   box.append(placeForm((home) => { renderMyPlace(); const o = $("myPlace").querySelector(".mp-ok"); if (o) o.textContent = "✓ " + mt("saved", { line: homeLine(home) }); renderHomeAsk(); }), ok);
+}
+/* ---------- Map tab (Carte): search places, businesses and distances from the account ----------
+   Free, open sources: OpenStreetMap map (Leaflet, hosted on our own site), the French address service,
+   OpenStreetMap search (Nominatim) and business data (Overpass). No account, no card.
+   The live position ("Find my place") is used only on this page and never saved. */
+T.en.tabMap = "Map"; T.fr.tabMap = "Carte"; T.zh.tabMap = "地图"; T.ar.tabMap = "الخريطة";
+const MAP_TXT = {
+en:{ph:"Search an address, a place or a business",go:"Search",near:"Near {p} · nearest first",nearHere:"Near you · nearest first",none:"Nothing found here. Try another word or move the map.",err:"The search is not available right now. Try again in a moment.",wait:"Searching…",area:"Search this area",here:"Find my place",hereWait:"Finding your position…",hereNo:"Your position isn’t available. You can type an address instead.",mine:"My places",mineNone:"Tap ★ on a result to save it here.",save:"Save",saved:"Saved",del:"Delete",rename:"Rename",ok:"OK",walk:"on foot",bike:"by bike",open:"Open in",hours:"Hours",phone:"Phone",site:"Website",est:"Times are estimates, in a straight line.",home:"My place",cat:{pharmacy:"Pharmacy",bakery:"Bakery",supermarket:"Supermarket",bikes:"Bike sharing",public:"Public services",doctor:"Doctor",post:"Post office",atm:"Cash machine"}},
+fr:{ph:"Chercher une adresse, un lieu ou un commerce",go:"Chercher",near:"Près de {p} · le plus proche d’abord",nearHere:"Près de vous · le plus proche d’abord",none:"Rien trouvé ici. Essayez un autre mot ou déplacez la carte.",err:"La recherche n’est pas disponible pour le moment. Réessayez dans un instant.",wait:"Recherche…",area:"Chercher dans cette zone",here:"Trouver ma position",hereWait:"Recherche de votre position…",hereNo:"Votre position n’est pas disponible. Vous pouvez taper une adresse.",mine:"Mes lieux",mineNone:"Touchez ★ sur un résultat pour l’enregistrer ici.",save:"Enregistrer",saved:"Enregistré",del:"Supprimer",rename:"Renommer",ok:"OK",walk:"à pied",bike:"à vélo",open:"Ouvrir dans",hours:"Horaires",phone:"Téléphone",site:"Site web",est:"Temps estimés, à vol d’oiseau.",home:"Mon lieu",cat:{pharmacy:"Pharmacie",bakery:"Boulangerie",supermarket:"Supermarché",bikes:"Vélos en libre-service",public:"Services publics",doctor:"Médecin",post:"La Poste",atm:"Distributeur"}},
+zh:{ph:"搜索地址、地点或商家",go:"搜索",near:"{p}附近 · 由近到远",nearHere:"您附近 · 由近到远",none:"这里没有找到结果。请换个词或移动地图。",err:"搜索暂时不可用，请稍后再试。",wait:"正在搜索…",area:"搜索此区域",here:"查找我的位置",hereWait:"正在查找您的位置…",hereNo:"无法获取您的位置。您可以输入地址。",mine:"我的地点",mineNone:"点按结果上的 ★ 即可保存到这里。",save:"保存",saved:"已保存",del:"删除",rename:"重命名",ok:"确定",walk:"步行",bike:"骑车",open:"在以下应用中打开",hours:"营业时间",phone:"电话",site:"网站",est:"时间为直线距离估算。",home:"我的地点",cat:{pharmacy:"药店",bakery:"面包店",supermarket:"超市",bikes:"共享单车",public:"公共服务",doctor:"医生",post:"邮局",atm:"取款机"}},
+ar:{ph:"ابحث عن عنوان أو مكان أو متجر",go:"بحث",near:"قرب {p} · الأقرب أولًا",nearHere:"قربك · الأقرب أولًا",none:"لم يُعثر على شيء هنا. جرّب كلمة أخرى أو حرّك الخريطة.",err:"البحث غير متاح حاليًا. حاول بعد قليل.",wait:"جارٍ البحث…",area:"ابحث في هذه المنطقة",here:"تحديد موقعي",hereWait:"جارٍ تحديد موقعك…",hereNo:"موقعك غير متاح. يمكنك كتابة عنوان.",mine:"أماكني",mineNone:"اضغط ★ على نتيجة لحفظها هنا.",save:"حفظ",saved:"محفوظ",del:"حذف",rename:"إعادة تسمية",ok:"موافق",walk:"سيرًا",bike:"بالدراجة",open:"افتح في",hours:"ساعات العمل",phone:"الهاتف",site:"الموقع",est:"الأوقات تقديرية، بخط مستقيم.",home:"مكاني",cat:{pharmacy:"صيدلية",bakery:"مخبز",supermarket:"سوبرماركت",bikes:"دراجات مشتركة",public:"خدمات عامة",doctor:"طبيب",post:"مكتب بريد",atm:"صرّاف آلي"}}
+};
+const mpSep = () => lang === "fr" ? " : " : lang === "zh" ? "：" : ": ";
+const mpt = (k, v) => { let s = (MAP_TXT[lang] || MAP_TXT.en)[k] ?? MAP_TXT.en[k]; if (v) for (const x in v) s = s.split("{" + x + "}").join(v[x]); return s; };
+const MAP_CATS = [   // quick buttons → OpenStreetMap tags
+  ["pharmacy", "💊", 'nwr["amenity"="pharmacy"]'], ["bakery", "🥖", 'nwr["shop"="bakery"]'], ["supermarket", "🛒", 'nwr["shop"~"^(supermarket|convenience)$"]'],
+  ["bikes", "🚲", 'nwr["amenity"="bicycle_rental"]'], ["public", "🏛️", 'nwr["amenity"~"^(townhall|social_facility|courthouse)$"];nwr["office"="government"]'],
+  ["doctor", "🩺", 'nwr["amenity"~"^(doctors|clinic|hospital)$"]'], ["post", "✉️", 'nwr["amenity"="post_office"]'], ["atm", "🏧", 'nwr["amenity"~"^(atm|bank)$"]']];
+const MP = { map: null, layer: null, homeMk: null, origin: null, here: null, last: null, results: [], built: "", loading: null };
+function loadLeaflet() {
+  if (window.L && L.map) return Promise.resolve();
+  if (MP.loading) return MP.loading;
+  MP.loading = new Promise((ok, no) => {
+    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "/js/leaflet/leaflet.css"; document.head.append(css);
+    const s = document.createElement("script"); s.src = "/js/leaflet/leaflet.js"; s.onload = ok; s.onerror = () => { MP.loading = null; no(new Error("leaflet")); }; document.head.append(s);
+  });
+  return MP.loading;
+}
+function mapOrigin() {
+  if (MP.here) return MP.here;
+  const p = st.profile || {}, h = p.home;
+  if (h && h.lat != null) return { lat: h.lat, lon: h.lon, name: h.area || h.city || mpt("home"), home: true };
+  const g = typeof LOC !== "undefined" ? LOC.place : null;
+  if (g && g.lat != null) return { lat: g.lat, lon: g.lon, name: g.name };
+  return { lat: 48.8566, lon: 2.3522, name: "Paris" };
+}
+const distKm = (a, b) => { const R = 6371, t = Math.PI / 180, x = (b.lat - a.lat) * t, y = (b.lon - a.lon) * t;
+  const h = Math.sin(x / 2) ** 2 + Math.cos(a.lat * t) * Math.cos(b.lat * t) * Math.sin(y / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+const fmtKm = (k) => k < 1 ? Math.round(k * 1000 / 10) * 10 + " m" : (Math.round(k * 10) / 10).toLocaleString(lang) + " km";
+const fmtMin = (m) => m < 60 ? Math.max(1, Math.round(m)) + " min" : Math.floor(m / 60) + " h " + String(Math.round(m % 60)).padStart(2, "0");
+function placeTimes(k) { const d = k * 1.3; return { walk: d / 4.8 * 60, bike: d / 15 * 60 }; }   // straight line × 1.3 for streets
+async function overpass(q) {
+  const body = "data=" + encodeURIComponent("[out:json][timeout:20];(" + q + ");out center 60;");
+  for (const u of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]) {
+    try { const r = await fetch(u, { method: "POST", body, headers: { "Content-Type": "application/x-www-form-urlencoded" } }); if (r.ok) return await r.json(); } catch (e) {}
+  }
+  throw new Error("overpass");
+}
+function fromOsm(e) {
+  const tg = e.tags || {}, lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon;
+  if (lat == null) return null;
+  const addr = [[tg["addr:housenumber"], tg["addr:street"]].filter(Boolean).join(" "), tg["addr:city"]].filter(Boolean).join(", ");
+  return { id: "osm:" + e.type + e.id, name: tg.name || tg.brand || tg.operator || "", addr, lat, lon, hours: tg.opening_hours || "", phone: tg.phone || tg["contact:phone"] || "", site: tg.website || tg["contact:website"] || "" };
+}
+async function searchCategory(cat, center) {
+  const c = MAP_CATS.find(x => x[0] === cat); if (!c) return [];
+  for (const r of [1500, 4000, 10000]) {
+    const q = c[2].split(";").map(s => s + "(around:" + r + "," + center.lat.toFixed(5) + "," + center.lon.toFixed(5) + ");").join("");
+    const j = await overpass(q);
+    const out = (j.elements || []).map(fromOsm).filter(Boolean);
+    if (out.length >= 3 || r === 10000) return out;
+  }
+  return [];
+}
+async function searchText(q, center) {
+  const out = [];
+  if (/\d/.test(q) && (!st.profile || (st.profile.country || "FR") === "FR" || (st.profile.home && st.profile.home.cc === "FR"))) {
+    try { const j = await addrGet("search", { q, limit: "6", lat: center.lat.toFixed(4), lon: center.lon.toFixed(4) });
+      (j.features || []).forEach(f => { const c = f.geometry.coordinates, pr = f.properties || {}; out.push({ id: "ban:" + (pr.id || pr.label), name: pr.name || pr.label, addr: [pr.postcode, pr.city].filter(Boolean).join(" "), lat: c[1], lon: c[0] }); });
+    } catch (e) {}
+    if (out.length) return out;
+  }
+  const d = 0.12, vb = [center.lon - d, center.lat + d, center.lon + d, center.lat - d].map(x => x.toFixed(4)).join(",");
+  const nom = async (bounded) => { const r = await fetch("https://nominatim.openstreetmap.org/search?" + new URLSearchParams({ q, format: "jsonv2", limit: "15", addressdetails: "1", extratags: "1", "accept-language": lang, viewbox: vb, bounded: bounded ? "1" : "0" }));
+    if (!r.ok) throw new Error("nominatim"); return r.json(); };
+  let j = await nom(true); if (!j.length) j = await nom(false);
+  j.forEach(e => { const a = e.address || {}, x = e.extratags || {};
+    out.push({ id: "nom:" + e.osm_type + e.osm_id, name: e.name || (e.display_name || "").split(",")[0], addr: [[a.house_number, a.road].filter(Boolean).join(" "), a.city || a.town || a.village].filter(Boolean).join(", ") || e.display_name, lat: +e.lat, lon: +e.lon, hours: x.opening_hours || "", phone: x.phone || "", site: x.website || "" }); });
+  return out;
+}
+function pinIcon(label, cls) { return L.divIcon({ className: "", html: `<span class="mp-pin ${cls || ""}"><b>${String(label).replace(/[^0-9]/g, "")}</b></span>`, iconSize: [28, 28], iconAnchor: [14, 28], popupAnchor: [0, -26] }); }
+function savedPlaces() { const p = st.profile; if (p && !Array.isArray(p.places)) p.places = []; return p ? p.places : []; }
+async function savePlaces() { try { await Store.saveProfile(st.profile); } catch (e) {} }
+function openLinks(r) {
+  const ll = r.lat.toFixed(6) + "," + r.lon.toFixed(6);
+  return [["Google Maps", "https://www.google.com/maps/dir/?api=1&destination=" + ll], ["Apple Plans", "https://maps.apple.com/?daddr=" + ll], ["Waze", "https://waze.com/ul?ll=" + ll + "&navigate=yes"], ["OpenStreetMap", "https://www.openstreetmap.org/?mlat=" + r.lat + "&mlon=" + r.lon + "#map=18/" + r.lat + "/" + r.lon]];
+}
+function placeCard(r, i, origin) {
+  const li = el("li", "mp-r"); li.dataset.i = i;
+  const k = distKm(origin, r), tm = placeTimes(k);
+  const head = el("div", "mp-rh");
+  head.append(el("span", "mp-n", String(i + 1)));
+  const tx = el("div", "mp-rt"); tx.append(el("b", null, r.name || r.addr || "—"));
+  if (r.addr && r.name) tx.append(el("small", null, r.addr));
+  tx.append(el("small", "mp-d", fmtKm(k) + " · 🚶 " + fmtMin(tm.walk) + " " + mpt("walk") + " · 🚲 " + fmtMin(tm.bike) + " " + mpt("bike")));
+  head.append(tx);
+  const isSaved = savedPlaces().some(s => s.id === r.id);
+  const star = el("button", "mp-star" + (isSaved ? " on" : ""), isSaved ? "★" : "☆"); star.type = "button";
+  star.setAttribute("aria-label", isSaved ? mpt("saved") : mpt("save")); star.title = star.getAttribute("aria-label");
+  star.onclick = async (e) => { e.stopPropagation(); const list = savedPlaces();
+    if (list.some(s => s.id === r.id)) st.profile.places = list.filter(s => s.id !== r.id);
+    else list.push({ id: r.id, name: r.name || r.addr || "", label: "", addr: r.addr || "", lat: +(+r.lat).toFixed(5), lon: +(+r.lon).toFixed(5) });
+    await savePlaces(); drawResults(); drawMine(); };
+  head.append(star); li.append(head);
+  const more = el("div", "mp-more"); more.hidden = true;
+  if (r.hours) more.append(el("p", null, mpt("hours") + mpSep() + r.hours));
+  if (r.phone) { const a = el("a", null, r.phone); a.href = "tel:" + r.phone.replace(/[^\d+]/g, ""); const pp = el("p", null, mpt("phone") + mpSep()); pp.append(a); more.append(pp); }
+  if (r.site && /^https?:\/\//.test(r.site)) { const a = el("a", null, r.site.replace(/^https?:\/\/(www\.)?/, "").slice(0, 40)); a.href = r.site; a.target = "_blank"; a.rel = "noopener noreferrer"; const pp = el("p", null, mpt("site") + mpSep()); pp.append(a); more.append(pp); }
+  const lk = el("p", "mp-links", mpt("open") + mpSep());
+  openLinks(r).forEach(([n, u], j) => { const a = el("a", null, n); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; lk.append(a); if (j < 3) lk.append(document.createTextNode(" · ")); });
+  more.append(lk); li.append(more);
+  head.onclick = () => focusResult(i);
+  return li;
+}
+function focusResult(i) {
+  const r = MP.results[i]; if (!r || !MP.map) return;
+  MP.map.setView([r.lat, r.lon], Math.max(MP.map.getZoom(), 16));
+  document.querySelectorAll("#mpList .mp-r").forEach(li => { const on = +li.dataset.i === i; li.classList.toggle("on", on); li.querySelector(".mp-more").hidden = !on; });
+  const li = document.querySelector(`#mpList .mp-r[data-i="${i}"]`); if (li) li.scrollIntoView({ block: "nearest" });
+}
+function drawResults(msg) {
+  const list = $("mpList"), info = $("mpInfo"); if (!list) return;
+  list.textContent = ""; if (MP.layer) MP.layer.clearLayers();
+  const o = mapOrigin();
+  info.textContent = msg || (MP.results.length ? (MP.here ? mpt("nearHere") : mpt("near", { p: o.name })) : "");
+  MP.results.forEach((r, i) => {
+    list.append(placeCard(r, i, o));
+    if (MP.layer) L.marker([r.lat, r.lon], { icon: pinIcon(i + 1), title: r.name || r.addr, keyboard: false }).addTo(MP.layer).on("click", () => focusResult(i));
+  });
+  if (MP.results.length && MP.map) { const b = L.latLngBounds(MP.results.slice(0, 10).map(r => [r.lat, r.lon]).concat([[o.lat, o.lon]])); MP.map.fitBounds(b, { padding: [30, 30], maxZoom: 16 }); }
+  $("mpNote").hidden = !MP.results.length;
+}
+async function runSearch(kind, value, center) {
+  MP.last = { kind, value }; $("mpArea").hidden = true;
+  document.querySelectorAll(".mp-cat").forEach(b => b.setAttribute("aria-pressed", String(kind === "cat" && b.dataset.cat === value)));
+  const c = center || mapOrigin(); MP.results = []; drawResults(mpt("wait"));
+  try {
+    let res = kind === "cat" ? await searchCategory(value, c) : await searchText(value, c);
+    const o = mapOrigin(); res = res.filter((r, i, a) => a.findIndex(x => x.id === r.id) === i).sort((a, b) => distKm(o, a) - distKm(o, b)).slice(0, 20);
+    MP.results = res; drawResults(res.length ? "" : mpt("none"));
+  } catch (e) { console.warn("map search", e); MP.results = []; drawResults(mpt("err")); }
+}
+function drawMine() {
+  const box = $("mpMine"); if (!box) return; box.textContent = "";
+  box.append(el("h3", null, "★ " + mpt("mine")));
+  const list = savedPlaces();
+  if (!list.length) { box.append(el("p", "hint", mpt("mineNone"))); return; }
+  const ul = el("ul", "mp-mine"); const o = mapOrigin();
+  list.forEach(s => {
+    const li = el("li"); const b = el("button", "mp-go"); b.type = "button";
+    b.append(el("b", null, s.label || s.name || s.addr), el("small", null, (s.label ? (s.name || s.addr) + " · " : "") + fmtKm(distKm(o, s))));
+    b.onclick = () => { MP.results = [{ ...s }]; drawResults(); focusResult(0); };
+    const rn = el("button", "link", mpt("rename")); rn.type = "button";
+    rn.onclick = () => { const inp = document.createElement("input"); inp.className = "inp mp-rn"; inp.value = s.label || s.name || ""; inp.maxLength = 40; inp.setAttribute("aria-label", mpt("rename"));
+      const okb = el("button", "btn", mpt("ok")); okb.type = "button";
+      const done = async () => { s.label = inp.value.trim(); await savePlaces(); drawMine(); };
+      okb.onclick = done; inp.onkeydown = (e) => { if (e.key === "Enter") done(); if (e.key === "Escape") drawMine(); };
+      li.textContent = ""; li.append(inp, okb); inp.focus(); inp.select(); };
+    const dl = el("button", "link danger", mpt("del")); dl.type = "button";
+    dl.onclick = async () => { st.profile.places = savedPlaces().filter(x => x.id !== s.id); await savePlaces(); drawMine(); drawResults(); };
+    li.append(b, rn, dl); ul.append(li);
+  });
+  box.append(ul);
+}
+function renderMapTab() {
+  const box = $("tab-map"); if (!box || !st.profile) return;
+  if (MP.built === lang + "|" + (st.profile.uid || "")) { if (st.tab === "map" && MP.map) setTimeout(() => MP.map.invalidateSize(), 50); return; }
+  MP.built = lang + "|" + (st.profile.uid || ""); MP.map = null; box.textContent = "";
+  box.append(el("h2", "tab-h", T[lang].tabMap || "Map"));
+  const f = document.createElement("form"); f.className = "mp-search"; f.setAttribute("role", "search");
+  const lab = el("label", "sr", mpt("ph")); lab.htmlFor = "mpQ";
+  const q = document.createElement("input"); q.className = "inp"; q.id = "mpQ"; q.type = "search"; q.placeholder = mpt("ph"); q.maxLength = 120; q.dir = "auto"; q.autocomplete = "off";
+  const go = el("button", "btn", mpt("go")); go.type = "submit";
+  f.append(lab, q, go); f.onsubmit = (e) => { e.preventDefault(); const v = q.value.trim(); if (v.length >= 2) runSearch("text", v); };
+  const cats = el("div", "chips mp-cats");
+  MAP_CATS.forEach(([k, ic]) => { const b = el("button", "mp-cat", ic + " " + mpt("cat")[k]); b.type = "button"; b.dataset.cat = k; b.setAttribute("aria-pressed", "false"); b.onclick = () => runSearch("cat", k); cats.append(b); });
+  const tools = el("div", "mp-tools");
+  const hb = el("button", "link", "📍 " + mpt("here")); hb.type = "button";
+  hb.onclick = () => { if (!navigator.geolocation) { $("mpInfo").textContent = mpt("hereNo"); return; } $("mpInfo").textContent = mpt("hereWait");
+    navigator.geolocation.getCurrentPosition((pos) => { MP.here = { lat: pos.coords.latitude, lon: pos.coords.longitude, name: "" }; placeHome(); if (MP.map) MP.map.setView([MP.here.lat, MP.here.lon], 15); $("mpInfo").textContent = ""; if (MP.last) runSearch(MP.last.kind, MP.last.value); },
+      () => { $("mpInfo").textContent = mpt("hereNo"); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }); };
+  tools.append(hb);
+  const grid = el("div", "mp-grid");
+  const mw = el("div", "mp-mapw"); const md = el("div", "mp-map"); md.id = "mpMap"; md.setAttribute("aria-label", T[lang].tabMap || "Map");
+  const area = el("button", "mp-area", "🔎 " + mpt("area")); area.type = "button"; area.id = "mpArea"; area.hidden = true;
+  area.onclick = () => { if (!MP.last || !MP.map) return; const c = MP.map.getCenter(); runSearch(MP.last.kind, MP.last.value, { lat: c.lat, lon: c.lng }); };
+  mw.append(md, area);
+  const side = el("div", "mp-side"); const info = el("p", "hint mp-info"); info.id = "mpInfo"; info.setAttribute("role", "status");
+  const list = el("ol", "mp-list"); list.id = "mpList";
+  const note = el("p", "hint mp-note", mpt("est")); note.id = "mpNote"; note.hidden = true;
+  side.append(info, list, note); grid.append(mw, side);
+  const mine = el("div", "sec mp-minebox"); mine.id = "mpMine";
+  box.append(f, cats, tools, grid, mine);
+  drawMine();
+  loadLeaflet().then(() => {
+    const o = mapOrigin();
+    MP.map = L.map(md, { zoomControl: true, attributionControl: true }).setView([o.lat, o.lon], 14);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(MP.map);
+    MP.layer = L.layerGroup().addTo(MP.map); placeHome();
+    MP.map.on("dragend", () => { if (MP.last) $("mpArea").hidden = false; });   // only when the user moves the map
+    setTimeout(() => MP.map.invalidateSize(), 80);
+  }).catch(() => { md.textContent = mpt("err"); });
+}
+function placeHome() {
+  if (!MP.map) return; const o = mapOrigin();
+  if (MP.homeMk) MP.homeMk.remove();
+  MP.homeMk = L.marker([o.lat, o.lon], { icon: L.divIcon({ className: "", html: `<span class="mp-home">${MP.here ? "📍" : "🏠"}</span>`, iconSize: [30, 30], iconAnchor: [15, 15] }), title: o.name || mpt("home"), keyboard: false }).addTo(MP.map);
 }
 function renderJobsTab(){
   const box=$("tab-jobs"); if(!box || !st.profile) return;

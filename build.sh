@@ -10,6 +10,9 @@ cp --parents \
   favicon.ico \
   favicon.svg \
   js/Sortable.min.js \
+  js/leaflet/leaflet.js \
+  js/leaflet/leaflet.css \
+  js/leaflet/LICENSE.txt \
   fonts/TwemojiCountryFlags.woff2 \
   fonts/figtree-latin.woff2 \
   fonts/figtree-latin-ext.woff2 \
