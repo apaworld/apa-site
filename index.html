@@ -1840,6 +1840,9 @@ priv:"يبقى عنوانك خاصًا. يُستخدم فقط للمعلومات
 needCity:"أدخل مدينتك على الأقل.",searching:"جارٍ البحث…",mpT:"مكاني",mpS:"اختياري. عنوانك يجعل المعلومات المحلية أدق: الطقس، الوظائف القريبة، محطات Vélo'v. ليس إلزاميًا أبدًا.",cur:"محفوظ: {line}",del:"حذف",delOk:"تم الحذف.",err:"لم ينجح الحفظ. حاول مرة أخرى."}
 };
 const mt = (k, v) => { let s = (MP_TXT[lang] || MP_TXT.en)[k] ?? MP_TXT.en[k] ?? k; if (v) for (const x in v) s = s.split("{" + x + "}").join(v[x]); return s; };
+const homeAddr = (h) => h ? [[h.num, h.street].filter(Boolean).join(" "), [h.pc, h.city].filter(Boolean).join(" ")].filter(Boolean).join(", ") : "";
+function greyBox(input, value) { if (!input || !value) return; input.placeholder = value; input.dataset.def = value; }   // shown in grey; typing replaces it
+const boxVal = (input) => (input.value.trim() || input.dataset.def || "").trim();   // what the box means: typed text, or the grey saved value
 const SHORT_CC = { GB: "UK", US: "USA", AE: "UAE" };   // common short names, in English
 const ccName = (c) => lang === "en" && SHORT_CC[c] ? SHORT_CC[c] : countryName(c, lang);
 const ADDR = { search: ["https://data.geopf.fr/geocodage/search", "https://api-adresse.data.gouv.fr/search/"], reverse: ["https://data.geopf.fr/geocodage/reverse", "https://api-adresse.data.gouv.fr/reverse/"] };
@@ -1893,6 +1896,7 @@ function placeForm(onSaved, extra) {
   q.dir = "auto"; q.setAttribute("aria-autocomplete", "list"); q.setAttribute("aria-controls", "mpL" + n);
   const gb = el("button", "mp-geo"); gb.type = "button"; gb.innerHTML = GEO_SVG; gb.title = mt("geo"); gb.setAttribute("aria-label", mt("geo"));
   fw.append(lab, q, gb);
+  if (st.profile && st.profile.home) greyBox(q, homeAddr(st.profile.home));
   const list = el("div", "mp-list"); list.id = "mpL" + n; list.hidden = true;
   const ask = el("div", "mp-ask"); ask.hidden = true; ask.setAttribute("role", "group"); ask.setAttribute("aria-label", mt("geoT"));
   ask.append(el("p", "mp-askt", mt("geoT")), el("p", "mp-txt", mt("geoS")));
@@ -2020,10 +2024,10 @@ function renderMyPlace() {
    The live position ("Find my place") is used only on this page and never saved. */
 T.en.tabMap = "Map"; T.fr.tabMap = "Carte"; T.zh.tabMap = "地图"; T.ar.tabMap = "الخريطة";
 const MAP_TXT = {
-en:{ph:"Search an address, a place or a business",go:"Search",near:"Near {p} · nearest first",nearHere:"Near you · nearest first",none:"Nothing found here. Try another word or move the map.",err:"The search is not available right now. Try again in a moment.",wait:"Searching…",area:"Search this area",here:"Find my place",hereWait:"Finding your position…",hereNo:"Your position isn’t available. You can type an address instead.",mine:"My places",mineNone:"Tap ★ on a result to save it here.",save:"Save",saved:"Saved",del:"Delete",rename:"Rename",ok:"OK",walk:"on foot",bike:"by bike",open:"Open in",hours:"Hours",phone:"Phone",site:"Website",est:"Times are estimates, in a straight line.",home:"My place",cat:{pharmacy:"Pharmacy",bakery:"Bakery",supermarket:"Supermarket",bikes:"Bike sharing",public:"Public services",doctor:"Doctor",post:"Post office",atm:"Cash machine"}},
-fr:{ph:"Chercher une adresse, un lieu ou un commerce",go:"Chercher",near:"Près de {p} · le plus proche d’abord",nearHere:"Près de vous · le plus proche d’abord",none:"Rien trouvé ici. Essayez un autre mot ou déplacez la carte.",err:"La recherche n’est pas disponible pour le moment. Réessayez dans un instant.",wait:"Recherche…",area:"Chercher dans cette zone",here:"Trouver ma position",hereWait:"Recherche de votre position…",hereNo:"Votre position n’est pas disponible. Vous pouvez taper une adresse.",mine:"Mes lieux",mineNone:"Touchez ★ sur un résultat pour l’enregistrer ici.",save:"Enregistrer",saved:"Enregistré",del:"Supprimer",rename:"Renommer",ok:"OK",walk:"à pied",bike:"à vélo",open:"Ouvrir dans",hours:"Horaires",phone:"Téléphone",site:"Site web",est:"Temps estimés, à vol d’oiseau.",home:"Mon lieu",cat:{pharmacy:"Pharmacie",bakery:"Boulangerie",supermarket:"Supermarché",bikes:"Vélos en libre-service",public:"Services publics",doctor:"Médecin",post:"La Poste",atm:"Distributeur"}},
-zh:{ph:"搜索地址、地点或商家",go:"搜索",near:"{p}附近 · 由近到远",nearHere:"您附近 · 由近到远",none:"这里没有找到结果。请换个词或移动地图。",err:"搜索暂时不可用，请稍后再试。",wait:"正在搜索…",area:"搜索此区域",here:"查找我的位置",hereWait:"正在查找您的位置…",hereNo:"无法获取您的位置。您可以输入地址。",mine:"我的地点",mineNone:"点按结果上的 ★ 即可保存到这里。",save:"保存",saved:"已保存",del:"删除",rename:"重命名",ok:"确定",walk:"步行",bike:"骑车",open:"在以下应用中打开",hours:"营业时间",phone:"电话",site:"网站",est:"时间为直线距离估算。",home:"我的地点",cat:{pharmacy:"药店",bakery:"面包店",supermarket:"超市",bikes:"共享单车",public:"公共服务",doctor:"医生",post:"邮局",atm:"取款机"}},
-ar:{ph:"ابحث عن عنوان أو مكان أو متجر",go:"بحث",near:"قرب {p} · الأقرب أولًا",nearHere:"قربك · الأقرب أولًا",none:"لم يُعثر على شيء هنا. جرّب كلمة أخرى أو حرّك الخريطة.",err:"البحث غير متاح حاليًا. حاول بعد قليل.",wait:"جارٍ البحث…",area:"ابحث في هذه المنطقة",here:"تحديد موقعي",hereWait:"جارٍ تحديد موقعك…",hereNo:"موقعك غير متاح. يمكنك كتابة عنوان.",mine:"أماكني",mineNone:"اضغط ★ على نتيجة لحفظها هنا.",save:"حفظ",saved:"محفوظ",del:"حذف",rename:"إعادة تسمية",ok:"موافق",walk:"سيرًا",bike:"بالدراجة",open:"افتح في",hours:"ساعات العمل",phone:"الهاتف",site:"الموقع",est:"الأوقات تقديرية، بخط مستقيم.",home:"مكاني",cat:{pharmacy:"صيدلية",bakery:"مخبز",supermarket:"سوبرماركت",bikes:"دراجات مشتركة",public:"خدمات عامة",doctor:"طبيب",post:"مكتب بريد",atm:"صرّاف آلي"}}
+en:{addHome:"Add your address in My place to start near home",ph:"Search an address, a place or a business",go:"Search",near:"Near {p} · nearest first",nearHere:"Near you · nearest first",none:"Nothing found here. Try another word or move the map.",err:"The search is not available right now. Try again in a moment.",wait:"Searching…",area:"Search this area",here:"Find my place",hereWait:"Finding your position…",hereNo:"Your position isn’t available. You can type an address instead.",mine:"My places",mineNone:"Tap ★ on a result to save it here.",save:"Save",saved:"Saved",del:"Delete",rename:"Rename",ok:"OK",walk:"on foot",bike:"by bike",open:"Open in",hours:"Hours",phone:"Phone",site:"Website",est:"Times are estimates, in a straight line.",home:"My place",cat:{pharmacy:"Pharmacy",bakery:"Bakery",supermarket:"Supermarket",bikes:"Bike sharing",public:"Public services",doctor:"Doctor",post:"Post office",atm:"Cash machine"}},
+fr:{addHome:"Ajoutez votre adresse dans Mon lieu pour commencer près de chez vous",ph:"Chercher une adresse, un lieu ou un commerce",go:"Chercher",near:"Près de {p} · le plus proche d’abord",nearHere:"Près de vous · le plus proche d’abord",none:"Rien trouvé ici. Essayez un autre mot ou déplacez la carte.",err:"La recherche n’est pas disponible pour le moment. Réessayez dans un instant.",wait:"Recherche…",area:"Chercher dans cette zone",here:"Trouver ma position",hereWait:"Recherche de votre position…",hereNo:"Votre position n’est pas disponible. Vous pouvez taper une adresse.",mine:"Mes lieux",mineNone:"Touchez ★ sur un résultat pour l’enregistrer ici.",save:"Enregistrer",saved:"Enregistré",del:"Supprimer",rename:"Renommer",ok:"OK",walk:"à pied",bike:"à vélo",open:"Ouvrir dans",hours:"Horaires",phone:"Téléphone",site:"Site web",est:"Temps estimés, à vol d’oiseau.",home:"Mon lieu",cat:{pharmacy:"Pharmacie",bakery:"Boulangerie",supermarket:"Supermarché",bikes:"Vélos en libre-service",public:"Services publics",doctor:"Médecin",post:"La Poste",atm:"Distributeur"}},
+zh:{addHome:"在“我的地点”中添加地址，即可从您家附近开始",ph:"搜索地址、地点或商家",go:"搜索",near:"{p}附近 · 由近到远",nearHere:"您附近 · 由近到远",none:"这里没有找到结果。请换个词或移动地图。",err:"搜索暂时不可用，请稍后再试。",wait:"正在搜索…",area:"搜索此区域",here:"查找我的位置",hereWait:"正在查找您的位置…",hereNo:"无法获取您的位置。您可以输入地址。",mine:"我的地点",mineNone:"点按结果上的 ★ 即可保存到这里。",save:"保存",saved:"已保存",del:"删除",rename:"重命名",ok:"确定",walk:"步行",bike:"骑车",open:"在以下应用中打开",hours:"营业时间",phone:"电话",site:"网站",est:"时间为直线距离估算。",home:"我的地点",cat:{pharmacy:"药店",bakery:"面包店",supermarket:"超市",bikes:"共享单车",public:"公共服务",doctor:"医生",post:"邮局",atm:"取款机"}},
+ar:{addHome:"أضف عنوانك في «مكاني» لتبدأ قرب منزلك",ph:"ابحث عن عنوان أو مكان أو متجر",go:"بحث",near:"قرب {p} · الأقرب أولًا",nearHere:"قربك · الأقرب أولًا",none:"لم يُعثر على شيء هنا. جرّب كلمة أخرى أو حرّك الخريطة.",err:"البحث غير متاح حاليًا. حاول بعد قليل.",wait:"جارٍ البحث…",area:"ابحث في هذه المنطقة",here:"تحديد موقعي",hereWait:"جارٍ تحديد موقعك…",hereNo:"موقعك غير متاح. يمكنك كتابة عنوان.",mine:"أماكني",mineNone:"اضغط ★ على نتيجة لحفظها هنا.",save:"حفظ",saved:"محفوظ",del:"حذف",rename:"إعادة تسمية",ok:"موافق",walk:"سيرًا",bike:"بالدراجة",open:"افتح في",hours:"ساعات العمل",phone:"الهاتف",site:"الموقع",est:"الأوقات تقديرية، بخط مستقيم.",home:"مكاني",cat:{pharmacy:"صيدلية",bakery:"مخبز",supermarket:"سوبرماركت",bikes:"دراجات مشتركة",public:"خدمات عامة",doctor:"طبيب",post:"مكتب بريد",atm:"صرّاف آلي"}}
 };
 const mpSep = () => lang === "fr" ? " : " : lang === "zh" ? "：" : ": ";
 const mpt = (k, v) => { let s = (MAP_TXT[lang] || MAP_TXT.en)[k] ?? MAP_TXT.en[k]; if (v) for (const x in v) s = s.split("{" + x + "}").join(v[x]); return s; };
@@ -2031,6 +2035,7 @@ const MAP_CATS = [   // quick buttons → OpenStreetMap tags
   ["pharmacy", "💊", 'nwr["amenity"="pharmacy"]'], ["bakery", "🥖", 'nwr["shop"="bakery"]'], ["supermarket", "🛒", 'nwr["shop"~"^(supermarket|convenience)$"]'],
   ["bikes", "🚲", 'nwr["amenity"="bicycle_rental"]'], ["public", "🏛️", 'nwr["amenity"~"^(townhall|social_facility|courthouse)$"];nwr["office"="government"]'],
   ["doctor", "🩺", 'nwr["amenity"~"^(doctors|clinic|hospital)$"]'], ["post", "✉️", 'nwr["amenity"="post_office"]'], ["atm", "🏧", 'nwr["amenity"~"^(atm|bank)$"]']];
+const MAP_CC = { FR:[46.6,2.4,6], GB:[54.2,-2.5,6], US:[39.5,-98.4,4], DE:[51.1,10.4,6], ES:[40.3,-3.7,6], IT:[42.8,12.5,6], BE:[50.6,4.6,8], CH:[46.8,8.2,8], NL:[52.2,5.5,8], CA:[56,-96,4], CN:[35.9,104.2,4], AE:[24.4,54.4,7], SA:[24,45,5], MA:[31.8,-7.1,6], DZ:[28,2.6,5], TN:[34,9.5,6], EG:[26.8,30.8,6], AM:[40.2,45,7], RU:[61.5,90,3], UA:[49,31.4,6], PL:[52,19.1,6], PT:[39.6,-8,6], TR:[39,35.2,6], IN:[22,79,5], BR:[-14.2,-51.9,4], AU:[-25.3,133.8,4] };
 const MP = { map: null, layer: null, homeMk: null, origin: null, here: null, last: null, results: [], built: "", loading: null };
 function loadLeaflet() {
   if (window.L && L.map) return Promise.resolve();
@@ -2047,7 +2052,8 @@ function mapOrigin() {
   if (h && h.lat != null) return { lat: h.lat, lon: h.lon, name: h.area || h.city || mpt("home"), home: true };
   const g = typeof LOC !== "undefined" ? LOC.place : null;
   if (g && g.lat != null) return { lat: g.lat, lon: g.lon, name: g.name };
-  return { lat: 48.8566, lon: 2.3522, name: "Paris" };
+  const cc = (p.country || "FR").toUpperCase(), C = MAP_CC[cc];   // no address yet: the user's country, seen from above
+  return C ? { lat: C[0], lon: C[1], name: ccName(cc), zoom: C[2] } : { lat: 30, lon: 10, name: "", zoom: 2 };
 }
 const distKm = (a, b) => { const R = 6371, t = Math.PI / 180, x = (b.lat - a.lat) * t, y = (b.lon - a.lon) * t;
   const h = Math.sin(x / 2) ** 2 + Math.cos(a.lat * t) * Math.cos(b.lat * t) * Math.sin(y / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
@@ -2185,11 +2191,10 @@ function renderMapTab() {
   const f = document.createElement("form"); f.className = "mp-search"; f.setAttribute("role", "search");
   const lab = el("label", "sr", mpt("ph")); lab.htmlFor = "mpQ";
   const q = document.createElement("input"); q.className = "inp"; q.id = "mpQ"; q.type = "search"; q.placeholder = mpt("ph"); q.maxLength = 120; q.dir = "auto"; q.autocomplete = "off";
-  const hm = st.profile.home;   // the saved address starts in the box: keep it, or type to replace it (all selected on first click)
-  if (hm && (hm.street || hm.city)) q.value = [[hm.num, hm.street].filter(Boolean).join(" "), [hm.pc, hm.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
-  let firstFocus = true; q.addEventListener("focus", () => { if (firstFocus && q.value) { firstFocus = false; setTimeout(() => q.select(), 0); } });
+  const hm = st.profile.home;
+  if (hm && (hm.street || hm.city)) greyBox(q, homeAddr(hm));
   const go = el("button", "btn", mpt("go")); go.type = "submit";
-  f.append(lab, q, go); f.onsubmit = (e) => { e.preventDefault(); const v = q.value.trim(); if (v.length >= 2) runSearch("text", v); };
+  f.append(lab, q, go); f.onsubmit = (e) => { e.preventDefault(); const v = boxVal(q); if (v.length >= 2) runSearch("text", v); };
   const cats = el("div", "chips mp-cats");
   MAP_CATS.forEach(([k, ic]) => { const b = el("button", "mp-cat", ic + " " + mpt("cat")[k]); b.type = "button"; b.dataset.cat = k; b.setAttribute("aria-pressed", "false"); b.onclick = () => runSearch("cat", k); cats.append(b); });
   const tools = el("div", "mp-tools");
@@ -2198,6 +2203,7 @@ function renderMapTab() {
     navigator.geolocation.getCurrentPosition((pos) => { MP.here = { lat: pos.coords.latitude, lon: pos.coords.longitude, name: "" }; placeHome(); if (MP.map) MP.map.setView([MP.here.lat, MP.here.lon], 15); $("mpInfo").textContent = ""; if (MP.last) runSearch(MP.last.kind, MP.last.value); },
       () => { $("mpInfo").textContent = mpt("hereNo"); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }); };
   tools.append(hb);
+  if (!hm || hm.lat == null) { const ad = el("button", "link mp-addhome", "🏠 " + mpt("addHome")); ad.type = "button"; ad.onclick = () => selectTab("place"); tools.append(document.createTextNode(" · "), ad); }
   const grid = el("div", "mp-grid");
   const mw = el("div", "mp-mapw"); const md = el("div", "mp-map"); md.id = "mpMap"; md.setAttribute("aria-label", T[lang].tabMap || "Map");
   const area = el("button", "mp-area", "🔎 " + mpt("area")); area.type = "button"; area.id = "mpArea"; area.hidden = true;
@@ -2212,7 +2218,7 @@ function renderMapTab() {
   drawMine();
   loadLeaflet().then(() => {
     const o = mapOrigin();
-    MP.map = L.map(md, { zoomControl: true, attributionControl: true }).setView([o.lat, o.lon], 14);
+    MP.map = L.map(md, { zoomControl: true, attributionControl: true }).setView([o.lat, o.lon], o.zoom || 14);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(MP.map);
     MP.layer = L.layerGroup().addTo(MP.map); placeHome();
     MP.map.on("dragend", () => { if (MP.last) $("mpArea").hidden = false; });   // only when the user moves the map
@@ -2221,6 +2227,7 @@ function renderMapTab() {
 }
 function placeHome() {
   if (!MP.map) return; const o = mapOrigin();
+  if (o.zoom && !MP.here) { if (MP.homeMk) { MP.homeMk.remove(); MP.homeMk = null; } return; }   // no address yet: no house pin
   if (MP.homeMk) MP.homeMk.remove();
   MP.homeMk = L.marker([o.lat, o.lon], { icon: L.divIcon({ className: "", html: `<span class="mp-home">${MP.here ? "📍" : "🏠"}</span>`, iconSize: [30, 30], iconAnchor: [15, 15] }), title: o.name || mpt("home"), keyboard: false }).addTo(MP.map);
 }
@@ -2239,13 +2246,14 @@ function renderJobsTab(){
   const q=document.createElement("input"); q.type="text"; q.value=jobsSt.q; q.placeholder=t("jobsWhatPh"); q.maxLength=100; q.autocomplete="off";
   const cc=document.createElement("select");
   JOBS_CC.forEach(c=>{ const o=document.createElement("option"); o.value=c; let n=c.toUpperCase(); try{ n=countryName(c==="gb"?"GB":c.toUpperCase(),lang)||n; }catch(e){} o.textContent=n; if(c===jobsSt.cc) o.selected=true; cc.appendChild(o); });
-  const city=document.createElement("input"); city.type="text"; city.value=jobsSt.city; city.placeholder=t("jobsWherePh"); city.maxLength=80; city.autocomplete="off";
+  const city=document.createElement("input"); city.type="text";
+  const hcity=st.profile.home && st.profile.home.city; if(hcity && jobsSt.city===hcity){ city.value=""; greyBox(city,hcity); } else city.value=jobsSt.city; if(!city.dataset.def) city.placeholder=t("jobsWherePh"); city.maxLength=80; city.autocomplete="off";
   const btn=el("button","btn",t("jobsBtn")); btn.type="submit";
   const msg=el("p","err"); msg.id="jobsMsg"; msg.setAttribute("role","status");
   const row=el("div","row"); row.append(fld("jobsCc",t("jobsCountry"),cc), fld("jobsCity",t("jobsWhere"),city));
   form.append(fld("jobsQ",t("jobsWhat"),q), row, btn, msg);
-  q.oninput=()=>{ jobsSt.q=q.value; }; cc.onchange=()=>{ jobsSt.cc=cc.value; }; city.oninput=()=>{ jobsSt.city=city.value; };
-  form.onsubmit = (e)=>{ e.preventDefault(); jobsSt.q=q.value.trim(); jobsSt.cc=cc.value; jobsSt.city=city.value.trim();
+  q.oninput=()=>{ jobsSt.q=q.value; }; cc.onchange=()=>{ jobsSt.cc=cc.value; }; city.oninput=()=>{ jobsSt.city=boxVal(city); };
+  form.onsubmit = (e)=>{ e.preventDefault(); jobsSt.q=q.value.trim(); jobsSt.cc=cc.value; jobsSt.city=boxVal(city);
     if(!jobsSt.q){ msg.textContent=t("jobsNeedQ"); q.focus(); return; } searchJobs(); };
   box.appendChild(form);
   if(jwp && jwp.q && jwp.abroad && jwp.abroad.length){   // quick switch between the countries of the user's job search
