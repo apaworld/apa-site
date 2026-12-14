@@ -125,6 +125,9 @@ h2{font-size:1.4rem;letter-spacing:-.02em;margin:0 0 6px}
 .home-guess .btn{padding:8px 16px}
 .home-done{margin:12px 0 4px}
 .mp{max-width:560px}
+.sp-line{margin:6px 0 0;font-size:.9rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sp-sug{border:1px dashed var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 10px;font:inherit;font-weight:600;cursor:pointer}
+.sp-fixed{margin:0 0 8px}
 /* Map tab */
 .mp-search{display:flex;gap:8px;margin:0 0 10px}.mp-search .inp{flex:1;font-size:16px}.mp-search .btn{padding:10px 18px}
 .mp-cats{margin:0 0 8px}.mp-cat{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.88rem;cursor:pointer}
@@ -1345,6 +1348,7 @@ function renderJobWish(box) {
       const b = el("button", "jw-s", s); b.type = "button"; b.onclick = () => { q.value = s; w.q = s; w.key = (JOB_SUGG[lang] || JOB_SUGG.en).indexOf(s); sg.textContent = ""; }; sg.append(b); }); };
   q.oninput = () => { w.q = q.value.trim(); w.key = null; fill(); };
   card.append(h, q, sg);
+  spellHelp(q, jobVocab, (x) => { w.q = x; w.key = null; });
   card.append(el("p", "lbl jw-where", jw("where") + " "), el("span"));
   card.querySelector(".jw-where").append(el("small", null, jw("many")));
   const chip = (txt, on, fn) => { const l = el("label", "chip"); const i = document.createElement("input"); i.type = "checkbox"; i.checked = on; i.onchange = () => fn(i.checked); l.append(i, el("span", null, txt)); return l; };
@@ -2151,6 +2155,7 @@ async function searchCategoryOp(cat, center) {
   return out;
 }
 async function searchText(q, center) {
+  if (!/\s|\d/.test(q.trim())) { const fix = spellFix(q, placeVocab()); if (fix) q = fix; }   // "boulangeie" → "boulangerie"
   const out = [];
   if (/\d/.test(q) && (!st.profile || (st.profile.country || "FR") === "FR" || (st.profile.home && st.profile.home.cc === "FR"))) {
     try { const j = await addrGet("search", { q, limit: "6", lat: center.lat.toFixed(4), lon: center.lon.toFixed(4) });
@@ -2299,12 +2304,13 @@ function renderMapTab() {
   const go = el("button", "btn", mpt("go")); go.type = "submit";
   f.append(lab, q, go); f.onsubmit = (e) => { e.preventDefault(); const v = boxVal(q); if (v.length >= 2) runSearch("text", v); };
   const cats = el("div", "chips mp-cats");
+  queueMicrotask(() => spellHelp(q, placeVocab, (w) => runSearch("text", w), f));
   MAP_CATS.forEach(([k, ic]) => { const b = el("button", "mp-cat", ic + " " + mpt("cat")[k]); b.type = "button"; b.dataset.cat = k; b.setAttribute("aria-pressed", "false"); b.onclick = () => runSearch("cat", k); cats.append(b); });
   // "Other…": any kind of place, in the user's own words, searched near them
   const ob = el("button", "mp-cat mp-other", ot(0)); ob.type = "button"; ob.setAttribute("aria-expanded", "false");
   const of = document.createElement("form"); of.className = "mp-otherf"; of.hidden = true;
   const oi = document.createElement("input"); oi.className = "inp"; oi.type = "search"; oi.maxLength = 60; oi.dir = "auto"; oi.placeholder = mpt("otherPh"); oi.setAttribute("aria-label", mpt("otherPh"));
-  const og = el("button", "btn", mpt("go")); og.type = "submit"; of.append(oi, og);
+  const og = el("button", "btn", mpt("go")); og.type = "submit"; of.append(oi, og); queueMicrotask(() => spellHelp(oi, placeVocab, (w) => runSearch("text", w), of));
   ob.onclick = () => { of.hidden = !of.hidden; ob.setAttribute("aria-expanded", String(!of.hidden)); if (!of.hidden) oi.focus(); };
   of.onsubmit = (e) => { e.preventDefault(); const v = oi.value.trim(); if (v.length >= 2) runSearch("text", v); };
   cats.append(ob);
@@ -2343,6 +2349,55 @@ function placeHome() {
   if (MP.homeMk) MP.homeMk.remove();
   MP.homeMk = L.marker([o.lat, o.lon], { icon: L.divIcon({ className: "", html: `<span class="mp-home">${MP.here ? "📍" : "🏠"}</span>`, iconSize: [30, 30], iconAnchor: [15, 15] }), title: o.name || mpt("home"), keyboard: false }).addTo(MP.map);
 }
+/* ---------- typo help, everywhere a word is typed (rule for the whole site, now and later) ----------
+   "cusinier" → "Vous vouliez dire : cuisinier ?" under the box, and searches correct a clear typo by themselves.
+   Works on lists of known words (jobs, places…), in the browser, nothing sent anywhere. */
+const SP_TXT = { en: ["Did you mean:", "Showing results for {w} (you typed {t})"], fr: ["Vous vouliez dire :", "Résultats pour {w} (vous avez tapé {t})"], zh: ["您是不是要找：", "显示 {w} 的结果（您输入的是 {t}）"], ar: ["هل تقصد:", "نتائج لـ {w} (كتبت {t})"] };
+const spt = (i, v) => { let s = (SP_TXT[lang] || SP_TXT.en)[i]; if (v) for (const k in v) s = s.split("{" + k + "}").join(v[k]); return s; };
+function editDist(a, b) {   // Damerau-Levenshtein (a swapped pair of letters counts as one mistake)
+  const m = a.length, n = b.length; if (Math.abs(m - n) > 3) return 9;
+  const d = Array.from({ length: m + 1 }, (_, i) => [i].concat(Array(n).fill(0))); for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+    const c = a[i - 1] === b[j - 1] ? 0 : 1;
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[m][n];
+}
+const spAllow = (len) => len <= 3 ? 0 : len <= 5 ? 1 : len <= 9 ? 2 : 3;
+/* best known words for what was typed; [] when it is already a known word (or a known word starts with it) */
+function spellSuggest(typed, vocab, max = 3) {
+  const t = norm(typed); if (t.length < 4) return [];
+  const words = vocab.map(w => [w, norm(w)]);
+  if (words.some(([, n]) => n === t || n.split(/[\s/’'-]+/).includes(t))) return [];
+  const scored = [];
+  for (const [w, n] of words) {
+    const parts = [n].concat(n.split(/[\s/’'-]+/).filter(p => p.length > 3));
+    let best = 9; for (const p of parts) best = Math.min(best, editDist(t, p), p.startsWith(t.slice(0, -1)) && t.length > 4 ? 1 : 9);
+    if (best <= spAllow(t.length)) scored.push([best, w]);
+  }
+  scored.sort((a, b) => a[0] - b[0] || a[1].length - b[1].length);
+  const key = (w) => norm(w.split(" / ")[0]);   // "Cuisinier" and "Cuisinier / Cuisinière" count once
+  return scored.map(x => x[1]).filter((w, i, a) => a.findIndex(v => key(v) === key(w)) === i).slice(0, max);
+}
+/* the "Did you mean" line under a box; onPick gets the chosen word */
+function spellHelp(input, vocabFn, onPick, after) {
+  const line = el("div", "sp-line"); line.hidden = true; line.setAttribute("role", "status");
+  let t = null;
+  const show = () => { line.textContent = ""; const s = spellSuggest(input.value, vocabFn());
+    if (!s.length) { line.hidden = true; return; }
+    line.append(el("span", null, spt(0) + " "));
+    s.forEach(w => { const b = el("button", "sp-sug", w); b.type = "button"; b.onclick = () => { input.value = w; line.hidden = true; input.dispatchEvent(new Event("input", { bubbles: true })); if (onPick) onPick(w); }; line.append(b); });
+    line.hidden = false; };
+  input.addEventListener("input", () => { clearTimeout(t); t = setTimeout(show, 350); });
+  (after || input).after(line); return line;
+}
+/* for searches: a clear typo is corrected before searching (one close known word) */
+function spellFix(typed, vocab) { const s = spellSuggest(typed, vocab, 2); return s.length && (s.length === 1 || editDist(norm(typed), norm(s[0])) < editDist(norm(typed), norm(s[1]))) ? s[0] : null; }
+
+const JOB_WORDS = { fr: ["Agent d’accueil", "Agent de sécurité", "Agent d’entretien", "Agent de propreté", "Agent immobilier", "Agent de voyage", "Agriculteur", "Aide à domicile", "Aide-soignant", "Ambulancier", "Animateur", "Architecte", "Assistant administratif", "Assistant de direction", "Assistant maternel", "Auxiliaire de vie", "Auxiliaire de puériculture", "Avocat", "Barman", "Bibliothécaire", "Boucher", "Boulanger", "Brancardier", "Caissier", "Carreleur", "Charcutier", "Charpentier", "Chauffeur", "Chauffeur de bus", "Chauffeur livreur", "Chauffeur poids lourd", "Chef de cuisine", "Chef de projet", "Chef de rayon", "Chef d’équipe", "Coiffeur", "Commercial", "Comptable", "Concierge", "Conducteur de travaux", "Conseiller clientèle", "Conseiller en insertion", "Conseiller de vente", "Couvreur", "Cuisinier", "Commis de cuisine", "Data analyst", "Designer", "Développeur", "Diététicien", "Directeur", "Educateur", "Educateur spécialisé", "Electricien", "Electrotechnicien", "Employé de libre-service", "Employé polyvalent", "Enseignant", "Esthéticienne", "Facteur", "Femme de chambre", "Fleuriste", "Formateur", "Gardien", "Gestionnaire de paie", "Graphiste", "Guide touristique", "Hôte de caisse", "Hôtesse d’accueil", "Infirmier", "Informaticien", "Ingénieur", "Interprète", "Jardinier", "Journaliste", "Juriste", "Kinésithérapeute", "Laborantin", "Livreur", "Logisticien", "Maçon", "Magasinier", "Manutentionnaire", "Maraîcher", "Mécanicien", "Médecin", "Menuisier", "Monteur", "Moniteur", "Nettoyeur", "Opérateur de production", "Opticien", "Orthophoniste", "Ouvrier", "Paysagiste", "Pâtissier", "Peintre", "Pharmacien", "Photographe", "Plâtrier", "Plombier", "Plongeur", "Policier", "Préparateur de commandes", "Préparateur en pharmacie", "Professeur", "Psychologue", "Puériculteur", "Réceptionniste", "Responsable de magasin", "Responsable logistique", "Sage-femme", "Saisonnier", "Secrétaire", "Secrétaire médicale", "Serveur", "Serrurier", "Soudeur", "Standardiste", "Styliste", "Technicien", "Technicien de maintenance", "Téléconseiller", "Traducteur", "Urbaniste", "Vendeur", "Vétérinaire", "Vigneron", "Webmaster"], en: ["Accountant", "Administrative assistant", "Architect", "Baker", "Barista", "Bartender", "Bus driver", "Butcher", "Caregiver", "Care assistant", "Carpenter", "Cashier", "Chef", "Childcare worker", "Cleaner", "Construction worker", "Cook", "Customer service", "Data analyst", "Delivery driver", "Dental assistant", "Designer", "Developer", "Doctor", "Driver", "Electrician", "Engineer", "Farmer", "Gardener", "Graphic designer", "Hairdresser", "Housekeeper", "Interpreter", "IT support", "Journalist", "Kitchen porter", "Labourer", "Lawyer", "Librarian", "Lorry driver", "Machine operator", "Maintenance technician", "Manager", "Marketing", "Mechanic", "Midwife", "Nanny", "Nurse", "Painter", "Pharmacist", "Photographer", "Physiotherapist", "Plumber", "Police officer", "Porter", "Project manager", "Receptionist", "Sales assistant", "Salesperson", "Secretary", "Security guard", "Social worker", "Software developer", "Store manager", "Teacher", "Technician", "Translator", "Truck driver", "Tutor", "Waiter", "Waitress", "Warehouse worker", "Welder", "Web developer"] };
+const jobVocab = () => (JOB_WORDS[lang] || []).concat(JOB_WORDS.fr, JOB_WORDS.en, (JOB_SUGG[lang] || []), JOB_SUGG.en, JOB_SUGG.fr);
+const placeVocab = () => PLACE_WORDS.flatMap(w => w.slice(2));
 function renderJobsTab(){
   const box=$("tab-jobs"); if(!box || !st.profile) return;
   if(jobsSt.uid!==st.profile.uid){ Object.assign(jobsSt,{uid:st.profile.uid,q:"",cc:null,city:"",items:null,count:null,state:"idle",wishUsed:false,homeUsed:false,autoRun:false}); }   // another account in the same window starts fresh
@@ -2365,9 +2420,12 @@ function renderJobsTab(){
   const msg=el("p","err"); msg.id="jobsMsg"; msg.setAttribute("role","status");
   const row=el("div","row"); row.append(fld("jobsCc",t("jobsCountry"),cc), fld("jobsCity",t("jobsWhere"),city));
   form.append(fld("jobsQ",t("jobsWhat"),q), row, btn, msg);
+  spellHelp(q, jobVocab, (w)=>{ jobsSt.q=w; });
   q.oninput=()=>{ jobsSt.q=q.value; }; cc.onchange=()=>{ jobsSt.cc=cc.value; }; city.oninput=()=>{ jobsSt.city=boxVal(city); };
   form.onsubmit = (e)=>{ e.preventDefault(); jobsSt.q=q.value.trim(); jobsSt.cc=cc.value; jobsSt.city=boxVal(city);
-    if(!jobsSt.q){ msg.textContent=t("jobsNeedQ"); q.focus(); return; } searchJobs(); };
+    if(!jobsSt.q){ msg.textContent=t("jobsNeedQ"); q.focus(); return; }
+    const fix=spellFix(jobsSt.q, jobVocab()); if(fix){ jobsSt.fixNote=spt(1,{w:"« "+fix+" »",t:"« "+jobsSt.q+" »"}); jobsSt.q=fix; q.value=fix; const sl=q.parentNode.querySelector(".sp-line"); if(sl) sl.hidden=true; } else jobsSt.fixNote="";   // "cusinier" → "Cuisinier"
+    searchJobs(); };
   box.appendChild(form);
   if(jwp && jwp.q && jwp.abroad && jwp.abroad.length){   // quick switch between the countries of the user's job search
     const row=el("div","chips jw-row"); row.append(el("span","lbl",jw("mine")+":"));
@@ -2379,7 +2437,7 @@ function renderJobsTab(){
     box.insertBefore(row, form);
   }
   const res=el("div"); res.id="jobsRes"; box.appendChild(res); drawJobs();
-  if(jobsSt.autoRun && jobsSt.q){ jobsSt.autoRun=false; searchJobs(); }   // offers shown straight away from the job given at sign-up
+  if(jobsSt.autoRun && jobsSt.q){ jobsSt.autoRun=false; const fix=spellFix(jobsSt.q, jobVocab()); if(fix){ jobsSt.fixNote=spt(1,{w:"« "+fix+" »",t:"« "+jobsSt.q+" »"}); jobsSt.q=fix; const qi=$("jobsQ"); if(qi) qi.value=fix; } searchJobs(); }   // offers shown straight away from the job given at sign-up
 }
 async function searchJobs(){
   jobsSt.state="loading"; drawJobs();
@@ -2395,6 +2453,7 @@ async function searchJobs(){
 function drawJobs(){
   const res=$("jobsRes"); if(!res) return; res.textContent="";
   const msg=$("jobsMsg"); if(msg) msg.textContent="";
+  if(jobsSt.fixNote && jobsSt.state!=="idle") res.appendChild(el("p","hint sp-fixed","✎ "+jobsSt.fixNote));
   if(jobsSt.state==="loading"){ res.appendChild(el("p","note",t("jobsLoading"))); return; }
   if(jobsSt.state==="error"){ res.appendChild(el("p","note",t("jobsErr"))); return; }
   if(jobsSt.state!=="done") return;
