@@ -1401,7 +1401,10 @@ function chipGroup(legendKey, name, opts, multi, labelFn, selected){
   box.oninput=()=>{ st.otherText[name]=box.value.trim(); };
   const sync=()=>{ const on=!!wrap.querySelector(`input[value="${otherVal(name)}"]:checked`); box.hidden=!on; return on; };
   wrap.addEventListener("change", ()=>{ if(sync()) box.focus(); }); sync();
-  fs.appendChild(box); return fs;
+  fs.appendChild(box);
+  const spl=spellHelp(box, ()=>jobVocab().concat(placeVocab()), w=>{ st.otherText[name]=w; });   // typo help in every "Other…" box
+  wrap.addEventListener("change", ()=>{ if(box.hidden) spl.hidden=true; });
+  return fs;
 }
 function readGroup(name, multi){ const v=[...document.querySelectorAll(`input[name="${name}"]:checked`)].map(i=>i.value); return multi?v:(v[0]||null); }
 function captureChoices(){
@@ -3576,14 +3579,22 @@ const LOC = (() => {
       box.innerHTML = res.length ? `<div class="sugg">${res.map((r, i) => { const n = isCountryResult(r) ? zoneChoices(r.country_code).length : 0;
         return `<button type="button" data-k="${i}"><b>${esc(withFlag(r.name, r.country_code))}</b><small>${isCountryResult(r) ? esc("Country" + (n > 1 ? ` · ${n} time zones` : " · " + tzLabel(r.timezone || "UTC").split(" ")[0]))
           : esc("City · " + [region(r.admin1, r.country_code), r.country || countryName(r.country_code)].filter(Boolean).join(" · ") + " · " + tzLabel(r.timezone || "UTC").split(" ")[0])}</small></button>`; }).join("")}</div>`
-        : `<p class="${C_NOTE}">No city found. Check the spelling.</p>`;
+        : (guess.length || findGuess(), guessHtml()) || `<p class="${C_NOTE}">No city found. Check the spelling.</p>`;
       digitizeEl(box);
+      wireGuess();
       box.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { box.innerHTML = ""; onPick(res[+b.dataset.k]); });
     };
+    // typo help: "Marseile" → "Did you mean: Marseille" (built-in city names, same helper as jobs and places)
+    let guess = [];
+    const guessHtml = () => guess.length ? `<p class="${C_NOTE} sp-line">${esc(spt(0))} ${guess.map((g, i) => `<button type="button" class="sp-sug" data-g="${i}">${esc(withFlag(g.name, g.country_code))}</button>`).join(" ")}</p>` : "";
+    const wireGuess = () => box.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { inp.value = guess[+b.dataset.g].name; cityPick(inp, box, onPick, onlyCountry, localOnly); inp.focus(); });
+    const pool = () => cities().filter(c => !onlyCountry || c.country_code === onlyCountry);
+    const findGuess = () => { const names = spellSuggest(q, pool().map(c => c.name)); guess = names.map(n => pool().filter(c => c.name === n).sort((a, b) => b.population - a.population)[0]).filter(Boolean); };
     const key = lang + "|" + (onlyCountry || "") + "|" + qn, known = scMap().get(key);
     if (known) { show(known); return; }                                   // searched before: instant
     const local = localCities(q, onlyCountry);
-    if (local.length) show(local); else if (localOnly) box.innerHTML = "";  // never leave results of other letters clickable
+    if (!local.length) findGuess();
+    if (local.length) show(local); else if (localOnly || guess.length) show([]);  // never leave results of other letters clickable
     if (localOnly) return;
     try {
       const prm = new URLSearchParams({ name: q, count: "8", language: lang, format: "json" }); if (onlyCountry) prm.set("countryCode", onlyCountry);
@@ -3592,7 +3603,7 @@ const LOC = (() => {
       for (const r of [...(j.results || []), ...local]) { const k = String(r.id || r.name + r.country_code); if (!seen.has(k)) { seen.add(k); res.push(r); } }
       res.sort(order); res.splice(8);
       scPut(key, res.map(slim)); show(res);
-    } catch { if (!local.length && q === inp.value.trim()) box.innerHTML = `<p class="${C_NOTE}">The city search is not available right now. Try again in a moment.</p>`; }
+    } catch { if (!local.length && q === inp.value.trim()) { if (guess.length) show([]); else box.innerHTML = `<p class="${C_NOTE}">The city search is not available right now. Try again in a moment.</p>`; } }
   }
 
   const isSimple = () => document.body.dataset.widgetMode === "simple";
