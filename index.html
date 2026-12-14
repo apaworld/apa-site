@@ -130,7 +130,11 @@ h2{font-size:1.4rem;letter-spacing:-.02em;margin:0 0 6px}
 .mp-cats{margin:0 0 8px}.mp-cat{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.88rem;cursor:pointer}
 .mp-cat:hover{border-color:var(--accent)}.mp-cat[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .mp-tools{margin:0 0 10px;font-size:.9rem}
-.mp-other{border-style:dashed;color:var(--accent)}.mp-otherf{display:flex;gap:8px;margin:0 0 10px;max-width:560px}.mp-otherf .inp{flex:1;font-size:16px}.mp-otherf .btn{padding:8px 16px}
+.mp-other{border-style:dashed;color:var(--accent)}
+.mp-recent{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 10px;font-size:.88rem;color:var(--muted)}
+.mp-rec{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--soft)}
+.mp-rec button{border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;padding:4px 4px 4px 12px}.mp-rec .mp-recx{padding:4px 10px 4px 4px;color:var(--muted)}.mp-rec .mp-recx:hover{color:var(--err)}
+.mp-recsw{display:inline-flex;align-items:center;gap:4px;margin-inline-start:auto;font-size:.8rem;cursor:pointer}.mp-otherf{display:flex;gap:8px;margin:0 0 10px;max-width:560px}.mp-otherf .inp{flex:1;font-size:16px}.mp-otherf .btn{padding:8px 16px}
 .mp-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
 @media (max-width:760px){.mp-grid{grid-template-columns:1fr}}
 .mp-mapw{position:relative}.mp-map{height:440px;border-radius:12px;border:1px solid var(--line);overflow:hidden;z-index:0}
@@ -2052,10 +2056,10 @@ function renderMyPlace() {
    The live position ("Find my place") is used only on this page and never saved. */
 T.en.tabMap = "Map"; T.fr.tabMap = "Carte"; T.zh.tabMap = "地图"; T.ar.tabMap = "الخريطة";
 const MAP_TXT = {
-en:{otherPh:"Type any kind of place, e.g. hairdresser, garage, swimming pool",retry:"Try again",addHome:"Add your address in My place to start near home",ph:"Search an address, a place or a business",go:"Search",near:"Near {p} · nearest first",nearHere:"Near you · nearest first",none:"Nothing found here. Try another word or move the map.",err:"The search is not available right now. Try again in a moment.",wait:"Searching…",area:"Search this area",here:"Find my place",hereWait:"Finding your position…",hereNo:"Your position isn’t available. You can type an address instead.",mine:"My places",mineNone:"Tap ★ on a result to save it here.",save:"Save",saved:"Saved",del:"Delete",rename:"Rename",ok:"OK",walk:"on foot",bike:"by bike",open:"Open in",hours:"Hours",phone:"Phone",site:"Website",est:"Times are estimates, in a straight line.",home:"My place",cat:{pharmacy:"Pharmacy",bakery:"Bakery",supermarket:"Supermarket",bikes:"Bike sharing",public:"Public services",doctor:"Doctor",post:"Post office",atm:"Cash machine"}},
-fr:{otherPh:"Tapez un type de lieu, ex. coiffeur, garage, piscine",retry:"Réessayer",addHome:"Ajoutez votre adresse dans Mon lieu pour commencer près de chez vous",ph:"Chercher une adresse, un lieu ou un commerce",go:"Chercher",near:"Près de {p} · le plus proche d’abord",nearHere:"Près de vous · le plus proche d’abord",none:"Rien trouvé ici. Essayez un autre mot ou déplacez la carte.",err:"La recherche n’est pas disponible pour le moment. Réessayez dans un instant.",wait:"Recherche…",area:"Chercher dans cette zone",here:"Trouver ma position",hereWait:"Recherche de votre position…",hereNo:"Votre position n’est pas disponible. Vous pouvez taper une adresse.",mine:"Mes lieux",mineNone:"Touchez ★ sur un résultat pour l’enregistrer ici.",save:"Enregistrer",saved:"Enregistré",del:"Supprimer",rename:"Renommer",ok:"OK",walk:"à pied",bike:"à vélo",open:"Ouvrir dans",hours:"Horaires",phone:"Téléphone",site:"Site web",est:"Temps estimés, à vol d’oiseau.",home:"Mon lieu",cat:{pharmacy:"Pharmacie",bakery:"Boulangerie",supermarket:"Supermarché",bikes:"Vélos en libre-service",public:"Services publics",doctor:"Médecin",post:"La Poste",atm:"Distributeur"}},
-zh:{otherPh:"输入任何地点类型，例如：理发店、修车厂、游泳池",retry:"重试",addHome:"在“我的地点”中添加地址，即可从您家附近开始",ph:"搜索地址、地点或商家",go:"搜索",near:"{p}附近 · 由近到远",nearHere:"您附近 · 由近到远",none:"这里没有找到结果。请换个词或移动地图。",err:"搜索暂时不可用，请稍后再试。",wait:"正在搜索…",area:"搜索此区域",here:"查找我的位置",hereWait:"正在查找您的位置…",hereNo:"无法获取您的位置。您可以输入地址。",mine:"我的地点",mineNone:"点按结果上的 ★ 即可保存到这里。",save:"保存",saved:"已保存",del:"删除",rename:"重命名",ok:"确定",walk:"步行",bike:"骑车",open:"在以下应用中打开",hours:"营业时间",phone:"电话",site:"网站",est:"时间为直线距离估算。",home:"我的地点",cat:{pharmacy:"药店",bakery:"面包店",supermarket:"超市",bikes:"共享单车",public:"公共服务",doctor:"医生",post:"邮局",atm:"取款机"}},
-ar:{otherPh:"اكتب أي نوع من الأماكن، مثل: حلاق، مرآب، مسبح",retry:"أعد المحاولة",addHome:"أضف عنوانك في «مكاني» لتبدأ قرب منزلك",ph:"ابحث عن عنوان أو مكان أو متجر",go:"بحث",near:"قرب {p} · الأقرب أولًا",nearHere:"قربك · الأقرب أولًا",none:"لم يُعثر على شيء هنا. جرّب كلمة أخرى أو حرّك الخريطة.",err:"البحث غير متاح حاليًا. حاول بعد قليل.",wait:"جارٍ البحث…",area:"ابحث في هذه المنطقة",here:"تحديد موقعي",hereWait:"جارٍ تحديد موقعك…",hereNo:"موقعك غير متاح. يمكنك كتابة عنوان.",mine:"أماكني",mineNone:"اضغط ★ على نتيجة لحفظها هنا.",save:"حفظ",saved:"محفوظ",del:"حذف",rename:"إعادة تسمية",ok:"موافق",walk:"سيرًا",bike:"بالدراجة",open:"افتح في",hours:"ساعات العمل",phone:"الهاتف",site:"الموقع",est:"الأوقات تقديرية، بخط مستقيم.",home:"مكاني",cat:{pharmacy:"صيدلية",bakery:"مخبز",supermarket:"سوبرماركت",bikes:"دراجات مشتركة",public:"خدمات عامة",doctor:"طبيب",post:"مكتب بريد",atm:"صرّاف آلي"}}
+en:{recent:"Recent",clear:"Clear",noKeep:"Don’t keep my searches",otherPh:"Type any kind of place, e.g. hairdresser, garage, swimming pool",retry:"Try again",addHome:"Add your address in My place to start near home",ph:"Search an address, a place or a business",go:"Search",near:"Near {p} · nearest first",nearHere:"Near you · nearest first",none:"Nothing found here. Try another word or move the map.",err:"The search is not available right now. Try again in a moment.",wait:"Searching…",area:"Search this area",here:"Find my place",hereWait:"Finding your position…",hereNo:"Your position isn’t available. You can type an address instead.",mine:"My places",mineNone:"Tap ★ on a result to save it here.",save:"Save",saved:"Saved",del:"Delete",rename:"Rename",ok:"OK",walk:"on foot",bike:"by bike",open:"Open in",hours:"Hours",phone:"Phone",site:"Website",est:"Times are estimates, in a straight line.",home:"My place",cat:{pharmacy:"Pharmacy",bakery:"Bakery",supermarket:"Supermarket",bikes:"Bike sharing",public:"Public services",doctor:"Doctor",post:"Post office",atm:"Cash machine"}},
+fr:{recent:"Récents",clear:"Effacer",noKeep:"Ne pas garder mes recherches",otherPh:"Tapez un type de lieu, ex. coiffeur, garage, piscine",retry:"Réessayer",addHome:"Ajoutez votre adresse dans Mon lieu pour commencer près de chez vous",ph:"Chercher une adresse, un lieu ou un commerce",go:"Chercher",near:"Près de {p} · le plus proche d’abord",nearHere:"Près de vous · le plus proche d’abord",none:"Rien trouvé ici. Essayez un autre mot ou déplacez la carte.",err:"La recherche n’est pas disponible pour le moment. Réessayez dans un instant.",wait:"Recherche…",area:"Chercher dans cette zone",here:"Trouver ma position",hereWait:"Recherche de votre position…",hereNo:"Votre position n’est pas disponible. Vous pouvez taper une adresse.",mine:"Mes lieux",mineNone:"Touchez ★ sur un résultat pour l’enregistrer ici.",save:"Enregistrer",saved:"Enregistré",del:"Supprimer",rename:"Renommer",ok:"OK",walk:"à pied",bike:"à vélo",open:"Ouvrir dans",hours:"Horaires",phone:"Téléphone",site:"Site web",est:"Temps estimés, à vol d’oiseau.",home:"Mon lieu",cat:{pharmacy:"Pharmacie",bakery:"Boulangerie",supermarket:"Supermarché",bikes:"Vélos en libre-service",public:"Services publics",doctor:"Médecin",post:"La Poste",atm:"Distributeur"}},
+zh:{recent:"最近搜索",clear:"清除",noKeep:"不保存我的搜索",otherPh:"输入任何地点类型，例如：理发店、修车厂、游泳池",retry:"重试",addHome:"在“我的地点”中添加地址，即可从您家附近开始",ph:"搜索地址、地点或商家",go:"搜索",near:"{p}附近 · 由近到远",nearHere:"您附近 · 由近到远",none:"这里没有找到结果。请换个词或移动地图。",err:"搜索暂时不可用，请稍后再试。",wait:"正在搜索…",area:"搜索此区域",here:"查找我的位置",hereWait:"正在查找您的位置…",hereNo:"无法获取您的位置。您可以输入地址。",mine:"我的地点",mineNone:"点按结果上的 ★ 即可保存到这里。",save:"保存",saved:"已保存",del:"删除",rename:"重命名",ok:"确定",walk:"步行",bike:"骑车",open:"在以下应用中打开",hours:"营业时间",phone:"电话",site:"网站",est:"时间为直线距离估算。",home:"我的地点",cat:{pharmacy:"药店",bakery:"面包店",supermarket:"超市",bikes:"共享单车",public:"公共服务",doctor:"医生",post:"邮局",atm:"取款机"}},
+ar:{recent:"الأخيرة",clear:"مسح",noKeep:"لا تحتفظ بعمليات بحثي",otherPh:"اكتب أي نوع من الأماكن، مثل: حلاق، مرآب، مسبح",retry:"أعد المحاولة",addHome:"أضف عنوانك في «مكاني» لتبدأ قرب منزلك",ph:"ابحث عن عنوان أو مكان أو متجر",go:"بحث",near:"قرب {p} · الأقرب أولًا",nearHere:"قربك · الأقرب أولًا",none:"لم يُعثر على شيء هنا. جرّب كلمة أخرى أو حرّك الخريطة.",err:"البحث غير متاح حاليًا. حاول بعد قليل.",wait:"جارٍ البحث…",area:"ابحث في هذه المنطقة",here:"تحديد موقعي",hereWait:"جارٍ تحديد موقعك…",hereNo:"موقعك غير متاح. يمكنك كتابة عنوان.",mine:"أماكني",mineNone:"اضغط ★ على نتيجة لحفظها هنا.",save:"حفظ",saved:"محفوظ",del:"حذف",rename:"إعادة تسمية",ok:"موافق",walk:"سيرًا",bike:"بالدراجة",open:"افتح في",hours:"ساعات العمل",phone:"الهاتف",site:"الموقع",est:"الأوقات تقديرية، بخط مستقيم.",home:"مكاني",cat:{pharmacy:"صيدلية",bakery:"مخبز",supermarket:"سوبرماركت",bikes:"دراجات مشتركة",public:"خدمات عامة",doctor:"طبيب",post:"مكتب بريد",atm:"صرّاف آلي"}}
 };
 const mpSep = () => lang === "fr" ? " : " : lang === "zh" ? "：" : ": ";
 const mpt = (k, v) => { let s = (MAP_TXT[lang] || MAP_TXT.en)[k] ?? MAP_TXT.en[k]; if (v) for (const x in v) s = s.split("{" + x + "}").join(v[x]); return s; };
@@ -2208,8 +2212,30 @@ function drawResults(msg) {
   if (MP.results.length && MP.map) { const b = L.latLngBounds(MP.results.slice(0, 10).map(r => [r.lat, r.lon]).concat([[o.lat, o.lon]])); MP.map.fitBounds(b, { padding: [30, 30], maxZoom: 16 }); }
   $("mpNote").hidden = !MP.results.length;
 }
+/* recent searches: last 10, only on this device (per account), always visible as buttons; Clear, and a switch to stop keeping them */
+const recKey = () => "apa_map_recent_" + ((st.profile && st.profile.uid) || "");
+const recOffKey = () => "apa_map_recent_off_" + ((st.profile && st.profile.uid) || "");
+function recGet() { try { return JSON.parse(localStorage.getItem(recKey()) || "[]"); } catch (e) { return []; } }
+function recOff() { try { return localStorage.getItem(recOffKey()) === "1"; } catch (e) { return false; } }
+function recSet(list) { try { localStorage.setItem(recKey(), JSON.stringify(list.slice(0, 10))); } catch (e) {} }
+function recAdd(v) { if (recOff()) return; const n = norm(v); recSet([v].concat(recGet().filter(x => norm(x) !== n))); drawRecent(); }
+function drawRecent() {
+  const box = $("mpRecent"); if (!box) return; box.textContent = "";
+  const list = recGet(), off = recOff();
+  if (list.length) {
+    box.append(el("span", "mp-rlbl", mpt("recent") + " :"));
+    list.forEach(v => { const w = el("span", "mp-rec"); const b = el("button", null, v); b.type = "button"; b.dir = "auto"; b.onclick = () => runSearch("text", v);
+      const x = el("button", "mp-recx", "×"); x.type = "button"; x.setAttribute("aria-label", mpt("del") + " " + v); x.onclick = () => { recSet(recGet().filter(y => y !== v)); drawRecent(); };
+      w.append(b, x); box.append(w); });
+    const c = el("button", "link", mpt("clear")); c.type = "button"; c.onclick = () => { recSet([]); drawRecent(); }; box.append(c);
+  }
+  const sw = el("label", "mp-recsw"); const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = off;
+  cb.onchange = () => { try { localStorage.setItem(recOffKey(), cb.checked ? "1" : "0"); } catch (e) {} if (cb.checked) recSet([]); drawRecent(); };
+  sw.append(cb, document.createTextNode(" " + mpt("noKeep"))); box.append(sw);
+}
 let mapSeq = 0;
 async function runSearch(kind, value, center) {
+  if (kind === "text") recAdd(value);
   const my = ++mapSeq;   // only the last click counts
   MP.last = { kind, value }; $("mpArea").hidden = true;
   document.querySelectorAll(".mp-cat").forEach(b => b.setAttribute("aria-pressed", String(kind === "cat" && b.dataset.cat === value)));
@@ -2286,7 +2312,8 @@ function renderMapTab() {
   const note = el("p", "hint mp-note", mpt("est")); note.id = "mpNote"; note.hidden = true;
   side.append(info, list, note); grid.append(mw, side);
   const mine = el("div", "sec mp-minebox"); mine.id = "mpMine";
-  box.append(f, cats, of, tools, grid, mine);
+  const rec = el("div", "mp-recent"); rec.id = "mpRecent";
+  box.append(f, cats, of, rec, tools, grid, mine); drawRecent();
   drawMine();
   loadLeaflet().then(() => {
     const o = mapOrigin();
