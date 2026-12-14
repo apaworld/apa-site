@@ -293,6 +293,12 @@ html[lang="ar"] .cab-hello,html[lang="zh"] .cab-hello{letter-spacing:0}
 .tabs button{background:none;border:0;padding:12px 14px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
 .tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
 .tabs button:hover{color:var(--ink)}
+/* the user's own tab order: drag (long press on phones), Alt+arrows, A–Z, reset */
+.tabs button.dragging{color:var(--accent);background:var(--accent-soft);border-radius:8px 8px 0 0;outline:2px solid var(--accent);outline-offset:-2px;cursor:grabbing}
+.tabs.reordering{touch-action:none;overflow-x:hidden}
+.tab-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:-20px 0 16px;font-size:.8rem;color:var(--muted)}
+.tab-tools .sp{flex:1}
+.tab-tools button{background:none;border:0;padding:2px 0;color:var(--accent);font:inherit;font-weight:600;cursor:pointer}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
 .pill{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 16px;font-weight:600;cursor:pointer}
 .pill[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
@@ -598,6 +604,7 @@ body > .beta-bar{width:calc(100% - 32px);max-width:1040px}
     <div><h1 class="cab-hello" id="cabHello"></h1><p class="cab-meta" id="cabMeta"></p><p class="err" id="headPhotoErr"></p></div>
   </div>
   <div class="tabs" role="tablist" id="cabTabs"></div>
+  <div class="tab-tools" id="tabTools"></div>
   <div id="homeAsk"></div>
 
   <section id="tab-today" role="tabpanel" aria-labelledby="tabbtn-today"></section>
@@ -1409,7 +1416,7 @@ function renderCabinet(){
   const m=document.createElement("span"); m.textContent=t("memberSince",{date:fmtDate(p.createdAt)});
   meta.append(c,m);
   const tabs=$("cabTabs"); tabs.textContent="";
-  TABS.forEach(k=>{
+  tabOrder().forEach(k=>{
     const b=document.createElement("button"); b.type="button"; b.setAttribute("role","tab"); b.id="tabbtn-"+k;
     b.setAttribute("aria-controls","tab-"+k); b.setAttribute("aria-selected", String(k===st.tab)); b.tabIndex = k===st.tab?0:-1;
     b.textContent=t("tab"+k[0].toUpperCase()+k.slice(1)); b.onclick=()=>selectTab(k); tabs.appendChild(b);
@@ -1417,14 +1424,63 @@ function renderCabinet(){
   });
   TABS.forEach(k=>$("tab-"+k).hidden = k!==st.tab);
   renderTodayTab(); renderAgentTab(); renderInboxTab(); renderJobsTab(); renderProfileTab(); renderAccountTab(); renderPrivacyTab();
-  renderHomeAsk(); renderMyPlace(); renderApaNo();
+  renderHomeAsk(); renderMyPlace(); renderApaNo(); renderTabTools();
   syncTabUrl();
 }
+/* ---------- tab order: each person places the tabs as they like (saved in the account) ---------- */
+const TO_TXT = {
+en:{hint:"Drag a tab to move it (press and hold on a phone).",az:"A–Z",reset:"Reset order",moved:"Tab order saved."},
+fr:{hint:"Glissez un onglet pour le déplacer (appui long sur téléphone).",az:"A–Z",reset:"Rétablir l’ordre",moved:"Ordre des onglets enregistré."},
+zh:{hint:"拖动标签可调整位置（手机上请长按）。",az:"按拼音排序",reset:"恢复默认顺序",moved:"标签顺序已保存。"},
+ar:{hint:"اسحب علامة التبويب لنقلها (اضغط مطوّلًا على الهاتف).",az:"أ–ي",reset:"استعادة الترتيب",moved:"تم حفظ ترتيب علامات التبويب."}
+};
+const tt = (k) => (TO_TXT[lang] || TO_TXT.en)[k] ?? TO_TXT.en[k];
+function tabOrder(){ const o=((st.profile&&st.profile.tabOrder)||[]).filter(k=>TABS.includes(k)); return o.concat(TABS.filter(k=>!o.includes(k))); }
+async function saveTabOrder(order){ const p=st.profile; if(!p) return; p.tabOrder = order; try{ await Store.saveProfile(p); }catch(e){} renderCabinet(); const live=$("tabToolsMsg"); if(live) live.textContent=tt("moved"); }
+function renderTabTools(){
+  const box=$("tabTools"); if(!box || !st.profile) return; box.textContent="";
+  const custom = !!(st.profile.tabOrder && st.profile.tabOrder.length);
+  if(!custom) box.append(el("span",null,tt("hint")));
+  box.append(el("span","sp"));
+  const az=el("button",null,tt("az")); az.type="button";
+  az.onclick=()=>{ const col=new Intl.Collator(lang==="zh"?"zh-u-co-pinyin":lang); saveTabOrder([...TABS].sort((a,b)=>col.compare(t("tab"+a[0].toUpperCase()+a.slice(1)), t("tab"+b[0].toUpperCase()+b.slice(1))))); };
+  box.append(az);
+  if(custom){ const r=el("button",null,tt("reset")); r.type="button"; r.onclick=()=>saveTabOrder([]); box.append(r); }
+  const live=el("span","sr"); live.id="tabToolsMsg"; live.setAttribute("aria-live","polite"); box.append(live);
+}
+(function tabDrag(){   // mouse: drag; touch: press and hold 0.4 s, then drag; a simple tap still opens the tab
+  const bar=$("cabTabs"); let justDragged=0;
+  bar.addEventListener("click", e=>{ if(Date.now()-justDragged<350){ e.stopPropagation(); e.preventDefault(); } }, true);
+  bar.addEventListener("touchmove", e=>{ if(bar.classList.contains("reordering")) e.preventDefault(); }, {passive:false});
+  bar.addEventListener("contextmenu", e=>{ if(e.target.closest("button")) e.preventDefault(); });
+  bar.addEventListener("pointerdown", e=>{
+    const btn=e.target.closest('button[role="tab"]'); if(!btn || e.button>0) return;
+    const touch=e.pointerType!=="mouse", x0=e.clientX, y0=e.clientY; let live=false, timer=null;
+    const start=()=>{ live=true; bar.classList.add("reordering"); btn.classList.add("dragging"); try{ btn.setPointerCapture(e.pointerId); }catch(_){} navigator.vibrate?.(15); };
+    if(touch) timer=setTimeout(start,400);
+    const move=(ev)=>{
+      if(!live){ if(Math.hypot(ev.clientX-x0, ev.clientY-y0)>8){ if(touch){ clearTimeout(timer); cleanup(); return; } start(); } else return; }
+      ev.preventDefault();
+      const bs=[...bar.querySelectorAll('button[role="tab"]')], i=bs.indexOf(btn), x=ev.clientX, rtl=document.documentElement.dir==="rtl";
+      const before=(b)=>{ const r=b.getBoundingClientRect(), mid=r.left+r.width/2; return rtl ? x>mid : x<mid; };
+      const prev=bs[i-1], next=bs[i+1];
+      if(prev && before(prev)) prev.before(btn); else if(next && !before(next)) next.after(btn);
+    };
+    const end=()=>{ clearTimeout(timer); cleanup(); if(!live) return;
+      bar.classList.remove("reordering"); btn.classList.remove("dragging"); justDragged=Date.now();
+      const order=[...bar.querySelectorAll('button[role="tab"]')].map(b=>b.id.replace("tabbtn-",""));
+      if(order.join()!==tabOrder().join()) saveTabOrder(order); };
+    const cleanup=()=>{ removeEventListener("pointermove",move); removeEventListener("pointerup",end); removeEventListener("pointercancel",end); };
+    addEventListener("pointermove",move,{passive:false}); addEventListener("pointerup",end); addEventListener("pointercancel",end);
+  });
+})();
 function selectTab(k){ st.tab=k; renderCabinet(); $("tabbtn-"+k).focus(); }
 $("cabTabs").addEventListener("keydown", e=>{
-  const i=TABS.indexOf(st.tab); const rtl=document.documentElement.dir==="rtl";
+  const O=tabOrder(), i=O.indexOf(st.tab); const rtl=document.documentElement.dir==="rtl";
   const next = {ArrowRight: rtl?-1:1, ArrowLeft: rtl?1:-1}[e.key];
-  if(next){ e.preventDefault(); selectTab(TABS[(i+next+TABS.length)%TABS.length]); }
+  if(next && e.altKey){ e.preventDefault(); const j=i+next; if(j<0||j>=O.length) return;   // Alt + arrow moves the tab
+    [O[i],O[j]]=[O[j],O[i]]; saveTabOrder(O).then(()=>$("tabbtn-"+st.tab)?.focus()); return; }
+  if(next){ e.preventDefault(); selectTab(O[(i+next+O.length)%O.length]); }
 });
 
 /* --- My agent: one part per life area --- */
