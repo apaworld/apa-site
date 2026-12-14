@@ -1437,7 +1437,7 @@ function logout(){
   Store.clearSession(); st.profile=null; st.editing=false; st.emailChange=null;
   document.querySelectorAll("#cab input").forEach(i=>{ if(i.type!=="radio") i.value=""; });
   ["fn","ln","em","pw","challenge","dream","code"].forEach(id=>$(id).value=""); $("agree").checked=false;
-  st.sit={}; st.goals=[]; st.horizon=null; $("sitGroups").textContent=""; renderChoiceGroups();
+  st.sit={}; st.goals=[]; st.horizon=null; st.jobWish=null; $("sitGroups").textContent=""; renderChoiceGroups();
   showView("login");
 }
 $("logoutBtn").onclick = logout;
@@ -2186,7 +2186,9 @@ function drawMine() {
 function renderMapTab() {
   const box = $("tab-map"); if (!box || !st.profile) return;
   if (MP.built === lang + "|" + (st.profile.uid || "")) { if (st.tab === "map" && MP.map) setTimeout(() => MP.map.invalidateSize(), 50); return; }
+  const sameUser = MP.built.split("|")[1] === (st.profile.uid || "");
   MP.built = lang + "|" + (st.profile.uid || ""); MP.map = null; box.textContent = "";
+  if (!sameUser) { MP.results = []; MP.last = null; MP.here = null; }   // another account in the same window starts fresh
   box.append(el("h2", "tab-h", T[lang].tabMap || "Map"));
   const f = document.createElement("form"); f.className = "mp-search"; f.setAttribute("role", "search");
   const lab = el("label", "sr", mpt("ph")); lab.htmlFor = "mpQ";
@@ -2233,6 +2235,7 @@ function placeHome() {
 }
 function renderJobsTab(){
   const box=$("tab-jobs"); if(!box || !st.profile) return;
+  if(jobsSt.uid!==st.profile.uid){ Object.assign(jobsSt,{uid:st.profile.uid,q:"",cc:null,city:"",items:null,count:null,state:"idle",wishUsed:false,homeUsed:false,autoRun:false}); }   // another account in the same window starts fresh
   if(!jobsSt.cc){ const c=(st.profile.country||"").toLowerCase(); jobsSt.cc = JOBS_CC.includes(c) ? c : (c==="uk"?"gb":"fr"); }
   const jwp=st.profile.jobWish; if(jwp && jwp.q && !jobsSt.q && !jobsSt.wishUsed){ jobsSt.wishUsed=true; jobsSt.autoRun=true;
     if(jwp.abroad && jwp.abroad.length && !jwp.near && !jwp.country){ const c=jwp.abroad[0].toLowerCase(); jobsSt.cc = c==="uk"?"gb":c; jobsSt.homeUsed=true; } }
