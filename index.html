@@ -2176,6 +2176,9 @@ function renderMapTab() {
   const f = document.createElement("form"); f.className = "mp-search"; f.setAttribute("role", "search");
   const lab = el("label", "sr", mpt("ph")); lab.htmlFor = "mpQ";
   const q = document.createElement("input"); q.className = "inp"; q.id = "mpQ"; q.type = "search"; q.placeholder = mpt("ph"); q.maxLength = 120; q.dir = "auto"; q.autocomplete = "off";
+  const hm = st.profile.home;   // the saved address starts in the box: keep it, or type to replace it (all selected on first click)
+  if (hm && (hm.street || hm.city)) q.value = [[hm.num, hm.street].filter(Boolean).join(" "), [hm.pc, hm.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  let firstFocus = true; q.addEventListener("focus", () => { if (firstFocus && q.value) { firstFocus = false; setTimeout(() => q.select(), 0); } });
   const go = el("button", "btn", mpt("go")); go.type = "submit";
   f.append(lab, q, go); f.onsubmit = (e) => { e.preventDefault(); const v = q.value.trim(); if (v.length >= 2) runSearch("text", v); };
   const cats = el("div", "chips mp-cats");
