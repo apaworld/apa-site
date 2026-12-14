@@ -218,6 +218,8 @@ textarea.inp{min-height:84px;resize:vertical}
 fieldset{border:0;padding:0;margin:0 0 20px;min-width:0}
 legend{font-size:.88rem;font-weight:600;margin-bottom:8px;padding:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip-other span{border-style:dashed!important;color:var(--accent)}.chip-other input:checked+span{color:var(--accent-ink)}
+.other-inp{margin-top:8px;max-width:520px}
 .jw-box{margin:-6px 0 18px}
 .jw-add{border:1.5px dashed var(--accent);background:none;color:var(--accent);border-radius:12px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;width:100%;text-align:start}
 .jw-add small{color:var(--muted);font-weight:500}
@@ -1364,17 +1366,33 @@ function renderJobWish(box) {
   card.append(row1, row2, el("p", "hint", jw("note")));
   box.append(card);
 }
+/* Rule (sign-up and every future list of choices): an "Other…" choice with the user's own words.
+   Its value is "other:<group>", the words are kept in st.otherText[<group>] (saved as profile.otherText). */
+const OT_TXT = { en:["Other…","Other","Say it in your own words"], fr:["Autre…","Autre","Dites-le avec vos mots"], zh:["其他…","其他","用您自己的话说"], ar:["أخرى…","أخرى","قلها بكلماتك"] };
+const ot = (i) => (OT_TXT[lang] || OT_TXT.en)[i];
+const otherVal = (name) => "other:" + name;
+const isOther = (v) => typeof v === "string" && v.startsWith("other:");
+function otherLabel(v, p){ const txt = ((p && p.otherText) || st.otherText || {})[v.slice(6)]; return txt ? ot(1) + " : " + txt : ot(1); }
 function chipGroup(legendKey, name, opts, multi, labelFn, selected){
   const fs=document.createElement("fieldset"); const lg=document.createElement("legend"); lg.textContent=t(legendKey); fs.appendChild(lg);
   const wrap=document.createElement("div"); wrap.className="chips";
+  st.otherText = st.otherText || {};
+  opts = opts.concat(otherVal(name)); const baseLabel = labelFn; labelFn = (o)=> isOther(o) ? ot(0) : baseLabel(o);
   for(const o of opts){
     const lab=document.createElement("label"); lab.className="chip";
     const inp=document.createElement("input"); inp.type=multi?"checkbox":"radio"; inp.name=name; inp.value=o;
     inp.checked = multi ? (selected||[]).includes(o) : selected===o;
     const sp=document.createElement("span"); sp.textContent=labelFn(o);
+    if(isOther(o)) lab.classList.add("chip-other");
     lab.append(inp,sp); wrap.appendChild(lab);
   }
-  fs.appendChild(wrap); return fs;
+  fs.appendChild(wrap);
+  const box=document.createElement("input"); box.type="text"; box.className="inp other-inp"; box.maxLength=100; box.dir="auto"; box.placeholder=ot(2);
+  box.setAttribute("aria-label", t(legendKey)+" — "+ot(1)); box.value=st.otherText[name]||"";
+  box.oninput=()=>{ st.otherText[name]=box.value.trim(); };
+  const sync=()=>{ const on=!!wrap.querySelector(`input[value="${otherVal(name)}"]:checked`); box.hidden=!on; return on; };
+  wrap.addEventListener("change", ()=>{ if(sync()) box.focus(); }); sync();
+  fs.appendChild(box); return fs;
 }
 function readGroup(name, multi){ const v=[...document.querySelectorAll(`input[name="${name}"]:checked`)].map(i=>i.value); return multi?v:(v[0]||null); }
 function captureChoices(){
@@ -1394,7 +1412,7 @@ function renderChoiceGroups(){
   const hz=$("hzGroup"); hz.textContent=""; hz.appendChild(chipGroup("horizon","hz",["m3","y1","y3"],false,o=>t(o),st.horizon));
 }
 function loadChoices(p){
-  st.sit = JSON.parse(JSON.stringify(p.situation||{})); st.goals=[...(p.goals||[])]; st.horizon=p.horizon||null;
+  st.sit = JSON.parse(JSON.stringify(p.situation||{})); st.goals=[...(p.goals||[])]; st.horizon=p.horizon||null; st.otherText={...(p.otherText||{})};
   st.jobWish = p.jobWish ? Object.assign({open:true}, JSON.parse(JSON.stringify(p.jobWish))) : null;
   $("challenge").value=p.challenge||""; $("dream").value=p.dream||"";
   $("sitGroups").textContent=""; renderChoiceGroups();
@@ -1409,6 +1427,8 @@ $("f4").addEventListener("submit", async e=>{
   if(!st.goals.length){ setErr("goalErr","errGoal"); $("goalGroups").querySelector("input").focus(); return; }
   const p = st.profile;
   Object.assign(p, {situation:st.sit, challenge:$("challenge").value.trim(), goals:st.goals, dream:$("dream").value.trim(), horizon:st.horizon});
+  { const used=new Set([...Object.values(st.sit).flat(), ...st.goals, st.horizon].filter(isOther).map(v=>v.slice(6)));   // keep only the words of "Other" choices still picked
+    p.otherText = Object.fromEntries(Object.entries(st.otherText||{}).filter(([k,v])=>used.has(k) && v)); }
   const jwv = st.jobWish; p.jobWish = jwv && jwv.open && jwv.q ? {q:jwv.q, key:(jwv.key>=0?jwv.key:null), near:!!jwv.near, km:jwv.km||20, country:!!jwv.country, abroad:[...(jwv.abroad||[])]} : null;   // only kept if a job was typed
   if(p.jobWish && !(p.goals||[]).includes("job")) {}   // goals stay the user's own choice
   await Store.saveProfile(p);
@@ -1437,7 +1457,7 @@ function logout(){
   Store.clearSession(); st.profile=null; st.editing=false; st.emailChange=null;
   document.querySelectorAll("#cab input").forEach(i=>{ if(i.type!=="radio") i.value=""; });
   ["fn","ln","em","pw","challenge","dream","code"].forEach(id=>$(id).value=""); $("agree").checked=false;
-  st.sit={}; st.goals=[]; st.horizon=null; st.jobWish=null; $("sitGroups").textContent=""; renderChoiceGroups();
+  st.sit={}; st.goals=[]; st.horizon=null; st.jobWish=null; st.otherText={}; $("sitGroups").textContent=""; renderChoiceGroups();
   showView("login");
 }
 $("logoutBtn").onclick = logout;
@@ -1687,10 +1707,11 @@ function renderProfileTab(){
   const box=$("tab-profile"); box.textContent=""; const p=st.profile;
   const dl=el("dl","facts");
   const row=(k,v)=>{ dl.append(el("dt",null,t(k)), el("dd",v?null:"muted",v||t("notAnswered"))); };
-  SIT.forEach(g=>{ const v=(p.situation||{})[g.key]; row(g.key, Array.isArray(v)? v.map(x=>t(x)).join(", ") : (v?t(v):"")); });
+  const lbl=(x)=> isOther(x) ? otherLabel(x,p) : t(x);
+  SIT.forEach(g=>{ const v=(p.situation||{})[g.key]; row(g.key, Array.isArray(v)? v.map(lbl).join(", ") : (v?lbl(v):"")); });
   row("sumChallenge", p.challenge);
-  DOMAINS.filter(d=>!d.soon).forEach(d=>row(d.key, (p.goals||[]).filter(g=>d.goals.includes(g)).map(g=>t("g_"+g)).join(", ")));
-  row("sumDream", p.dream); row("sumHorizon", p.horizon?t(p.horizon):"");
+  DOMAINS.filter(d=>!d.soon).forEach(d=>row(d.key, (p.goals||[]).filter(g=>d.goals.includes(g)||g===otherVal("g_"+d.key)).map(g=>isOther(g)?otherLabel(g,p):t("g_"+g)).join(", ")));
+  row("sumDream", p.dream); row("sumHorizon", p.horizon?lbl(p.horizon):"");
   const b=el("button","btn",t("editSit")); b.type="button"; b.onclick=startEdit;
   box.append(dl,b);
 }
@@ -1742,7 +1763,8 @@ function renderAccountTab(){
   $("photoRemove").hidden = !p.photo;
   $("curEmail").textContent = t("currentEmail",{email:p.email});
   const ci=$("ciGroup"); ci.textContent="";
-  ci.appendChild(chipGroup("checkinSub","ci",["ci_daily","ci_weekly","ci_news"],false,o=>t(o),"ci_"+((p.settings||{}).checkin||"weekly")));
+  const cs=p.settings||{}; st.otherText=Object.assign(st.otherText||{}, {ci: cs.checkinText||""});
+  ci.appendChild(chipGroup("checkinSub","ci",["ci_daily","ci_weekly","ci_news"],false,o=>t(o), cs.checkin==="other" ? otherVal("ci") : "ci_"+(cs.checkin||"weekly")));
 }
 async function handlePhoto(input, errId){
   const file=input.files[0]; input.value=""; setErr("photoErr"); setErr("headPhotoErr");
@@ -1799,7 +1821,8 @@ $("fPw").addEventListener("submit", async e=>{
   $("cpw").value=""; $("npw").value=""; setOk("pwOk","pwChanged");
 });
 $("ciGroup").addEventListener("change", async e=>{
-  const v=e.target.value.replace("ci_",""); st.profile.settings=Object.assign({},st.profile.settings,{checkin:v});
+  if(e.target.type!=="radio"){ st.profile.settings=Object.assign({},st.profile.settings,{checkinText:e.target.value.trim()}); await Store.saveProfile(st.profile); setOk("ciOk","saved"); return; }   // the "Other" words
+  const v=isOther(e.target.value) ? "other" : e.target.value.replace("ci_",""); st.profile.settings=Object.assign({},st.profile.settings,{checkin:v});
   await Store.saveProfile(st.profile); setOk("ciOk","saved");
 });
 
