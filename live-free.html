@@ -138,6 +138,18 @@ td small{color:var(--muted);display:block;font-size:.75rem}
 .best{color:var(--ok);font-weight:700}
 .num{font-variant-numeric:tabular-nums;font-weight:700}
 .closed{color:var(--err)}
+/* horizontal comparison: places are columns, one line per measure */
+table.hcmp th,table.hcmp td{text-align:right}
+table.hcmp th:first-child,table.hcmp td:first-child{text-align:left;color:var(--muted);font-weight:600;position:sticky;left:0;background:var(--paper)}
+table.hcmp thead th{color:var(--ink);font-size:.8rem;white-space:normal;min-width:84px}
+table.hcmp .ck{background:#fff6dc;color:#6b4a00}
+table.hcmp th.ck small{display:block;font-weight:500;font-size:.7rem}
+table.hcmp th[scope=row]{white-space:normal;min-width:64px}table.hcmp th[scope=row] small{display:block;font-weight:500;font-size:.72rem}
+table.hcmp td.ck.best{color:var(--ok)}
+table.hcmp td{padding-left:6px;padding-right:6px}
+@media (prefers-color-scheme:dark){table.hcmp .ck{background:#3a3014;color:#f3dc9a}}
+.cmpl{color:var(--muted);font-size:.8rem;margin:0 0 4px}
+.dtl{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
 .days{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .day{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:.85rem}
 .day b{display:block;font-size:.8rem}
@@ -1493,16 +1505,6 @@ const R = {
       const grp = (k, t, list) => { if (!list.length) return ""; const open = !S.fold["weather:" + k];
         return `<div class="wgrp"><button class="fold" data-fold="weather:${k}" aria-expanded="${open}"><span aria-hidden="true">${open ? "▾" : "▸"}</span>${t} <span class="c">(${list.length})</span></button></div>` + (open ? `<div class="days">${list.map(tile).join("")}</div>` : ""); };
       return sum + bar + grp("next", "Next 3 days", days.slice(0, 3)) + grp("later", "Later this week", days.slice(3)) + (max ? "" : moreBtn("weather", days.length, days.length));
-    },
-    async all(places) {
-      const res = await Promise.allSettled(places.map(weather));
-      const ok = res.find(r => r.status === "fulfilled");
-      const heads = ok ? ok.value.slice(0, 3).map(d => `<th>${weekday(d.iso)} ${frDate(d.iso)}</th>`).join("") : "";
-      return `<div class="tw"><table><thead><tr><th>Place</th>${heads}</tr></thead><tbody>${places.map((p, i) => {
-        if (res[i].status !== "fulfilled") return `<tr><td class="wrapc">${esc(placeName(p))}</td><td colspan="3" class="closed">Not loaded</td></tr>`;
-        return `<tr><td class="wrapc">${esc(placeName(p))}</td>${res[i].value.slice(0, 3).map(d => { const [ic, t] = WX[d.code] || ["🌡️", ""];
-          return `<td><span aria-hidden="true">${ic}</span> ${LOC.temp(d.min, false)}–${LOC.temp(d.max, false)}<small>${t}</small></td>`; }).join("")}</tr>`;
-      }).join("")}</tbody></table></div>`;
     }
   },
   fuel: {
@@ -1522,15 +1524,6 @@ const R = {
       return `<p class="sum">${sum}</p>` + (near ? `<p class="near">Nearest station: ${esc(near.label)}, ${fmtDist(near.v.dist)}</p>` : "") + locHint(p) + sortedLine("fuel", hasDist)
         + listView("fuel", items, { max, hasDist, head: ["Station", ...(hasDist ? [{ t: "Distance", k: "dist" }] : []), { t: "Diesel", k: "Gazole" }, { t: "E10", k: "E10" }, { t: "SP98", k: "SP98" }],
         groups: [["diesel", "With diesel", x => x.diesel], ["other", "Other fuels only", x => !x.diesel]] });
-    },
-    async all(places) {
-      const res = await Promise.allSettled(places.map(fuel));
-      return `<div class="tw"><table><thead><tr><th>Place</th><th>Cheapest diesel</th><th>Station</th></tr></thead><tbody>${places.map((p, i) => {
-        if (res[i].status !== "fulfilled") return `<tr><td class="wrapc">${esc(placeName(p))}</td><td colspan="2" class="closed">Not loaded</td></tr>`;
-        const r = res[i].value.find(x => x.prices.Gazole);
-        return r ? `<tr><td class="wrapc">${esc(placeName(p))}</td><td class="num">${LOC.price(r.prices.Gazole.price)}</td><td class="wrapc">${esc(r.addr)}</td></tr>`
-                 : `<tr><td class="wrapc">${esc(placeName(p))}</td><td colspan="2">No station listed</td></tr>`;
-      }).join("")}</tbody></table></div>`;
     }
   },
   bikes: {
@@ -1557,19 +1550,43 @@ const R = {
         + (near ? `<p class="near">Nearest station with bikes: ${esc(near.label)}, ${fmtDist(near.v.dist)} (${near.bikes} bikes)</p>` : "") + locHint(p) + search + sortedLine("bikes", hasDist)
         + listView("bikes", shown, { max, hasDist, head: ["Station", ...(hasDist ? [{ t: "Distance", k: "dist" }] : []), { t: "Bikes", k: "bikes" }, { t: "Free spaces", k: "spaces" }, "Updated"],
         groups: [["avail", "Bikes available", x => x.open && x.bikes > 0], ["empty", "No bikes right now", x => x.open && x.bikes === 0], ["closed", "Closed", x => !x.open]] });
-    },
-    async all(places) {
-      const res = await Promise.allSettled(places.map(bikes));
-      return `<div class="tw"><table><thead><tr><th>Place</th><th>Service</th><th>Stations</th><th>Bikes now</th></tr></thead><tbody>${places.map((p, i) => {
-        if (res[i].status !== "fulfilled") return `<tr><td class="wrapc">${esc(placeName(p))}</td><td colspan="3" class="closed">Not loaded</td></tr>`;
-        const { service, list: l } = res[i].value, sv = SERVICES[service];
-        if (!sv) return `<tr><td class="wrapc">${esc(placeName(p))}</td><td colspan="3">No bike-sharing data yet</td></tr>`;
-        return l.length ? `<tr><td class="wrapc">${esc(placeName(p))}</td><td>${sv.name}</td><td class="num">${l.length}</td><td class="num">${l.reduce((s, v) => s + (v.open ? v.bikes : 0), 0)}</td></tr>`
-                        : `<tr><td class="wrapc">${esc(placeName(p))}</td><td>${sv.name}</td><td colspan="2">No station listed</td></tr>`;
-      }).join("")}</tbody></table></div>`;
     }
   }
 };
+
+/* ---------- comparing places: always horizontal ----------
+   Places are the columns (the place being checked comes last, in yellow); each line is one measure;
+   the best value of a line is green. Every card, today and in the future (jobs, shopping…), only
+   gives its "cmp": how to load one place, and its lines. */
+const CMP = {
+  weather: { load: weather, lines: (ok) => {
+    const d0 = ok; const day = (i) => d0 && d0[i] ? `${esc(weekday(d0[i].iso))}<small>${esc(frDate(d0[i].iso))}</small>` : "";
+    return [0, 1, 2].map(i => ({ t: "", h: day(i), v: (d) => d[i] ? (d[i].max) : null, show: (d) => { const x = d[i]; if (!x) return "–"; const [ic] = WX[x.code] || ["🌡️"]; return `<span aria-hidden="true">${ic}</span> ${LOC.temp(x.min, false)}–${LOC.temp(x.max, false)}`; } }))
+      .concat([{ t: "Rain, 3 days", v: (d) => +(d.slice(0, 3).reduce((s, x) => s + (+x.rain || 0), 0)).toFixed(1), show: (d, v) => v + " mm", best: "min" }]); } },
+  fuel: { load: fuel, lines: () => FUELS.map(f => ({ t: { Gazole: "Diesel", E10: "E10", SP98: "SP98" }[f], v: (rows) => { const xs = rows.map(r => r.prices[f]?.price).filter(x => x != null); return xs.length ? Math.min(...xs) : null; }, show: (r, v) => v == null ? "–" : LOC.price(v), best: "min" }))
+      .concat([{ t: "Stations", v: (rows) => rows.length, show: (r, v) => String(v), best: "max" }]) },
+  bikes: { load: bikes, lines: () => [
+      { t: "Service", v: () => null, show: (b) => SERVICES[b.service]?.name || "–" },
+      { t: "Stations", v: (b) => b.service ? b.list.length : null, show: (b, v) => v == null ? "–" : String(v), best: "max" },
+      { t: "Bikes now", v: (b) => b.service ? b.list.reduce((s, x) => s + (x.open ? x.bikes : 0), 0) : null, show: (b, v) => v == null ? "–" : String(v), best: "max" },
+      { t: "Free spaces", v: (b) => b.service ? b.list.reduce((s, x) => s + (x.open ? x.spaces : 0), 0) : null, show: (b, v) => v == null ? "–" : String(v), best: "max" }] }
+};
+async function compareTable(id, places, chk) {
+  const cols = chk ? places.concat(chk) : places, spec = CMP[id];
+  const res = await Promise.allSettled(cols.map(p => spec.load(p)));
+  const okv = res.find(r => r.status === "fulfilled")?.value;
+  const head = cols.map((p, i) => chk && i === cols.length - 1
+    ? `<th class="ck" scope="col"><span aria-hidden="true">👁</span> ${esc(placeName(p))}<small>not saved</small></th>` : `<th scope="col">${esc(placeName(p))}</th>`).join("");
+  const body = spec.lines(okv).map(ln => {
+    const vals = res.map(r => r.status === "fulfilled" ? ln.v(r.value) : null);
+    const nums = vals.filter(v => typeof v === "number" && !isNaN(v));
+    const best = ln.best && nums.length > 1 && new Set(nums).size > 1 ? (ln.best === "min" ? Math.min(...nums) : Math.max(...nums)) : null;
+    return `<tr><th scope="row">${ln.h || esc(ln.t)}</th>${res.map((r, i) => {
+      const cls = [chk && i === cols.length - 1 ? "ck" : "", best != null && vals[i] === best ? "best" : ""].filter(Boolean).join(" ");
+      return `<td${cls ? ` class="${cls}"` : ""}>${r.status === "fulfilled" ? ln.show(r.value, vals[i]) : `<span class="closed">Not loaded</span>`}</td>`; }).join("")}</tr>`;
+  }).join("");
+  return `<div class="tw"><table class="hcmp"><thead><tr><th scope="col"><span class="sr">Measure</span></th>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
 
 const locHint = (p) => p.here && !hereFor(p) ? `<p class="hint">Tap “📍 Use my location” to show distances.</p>` : "";
 
@@ -1782,7 +1799,9 @@ async function fillCard(el, id, token = renderToken, refocus) {
   if (!S.places.length && !chk) { body.innerHTML = `<p class="msg">Add a place to see this card.</p>`; return; }
   try {
     const bar = chk ? `<div class="chkbar" role="status"><span class="t"><span aria-hidden="true">👁</span> Checking <b>${esc(chk.label)}</b>, not saved</span><button type="button" class="sv" data-chk="save">Save</button><button type="button" data-chk="back">${saved && !comparing() ? "Back to " + esc(placeName(saved)) : "Back"}</button></div>` : "";
-    const html = bar + (chk ? await R[id].one(chk, max) : comparing() ? await R[id].all(S.places) : await R[id].one(active, max));
+    const html = chk
+      ? bar + (S.places.length ? `<p class="cmpl">Compared with your places</p>` + await compareTable(id, S.places, chk) + `<div class="dtl">${await R[id].one(chk, max)}</div>` : await R[id].one(chk, max))
+      : comparing() ? await compareTable(id, S.places) : await R[id].one(active, max);
     if (token !== renderToken && !max) return;
     const sc = body.querySelector(".scroll")?.scrollTop || 0;
     const src = typeof R[id].src === "function" ? R[id].src(comparing() && !chk ? null : active) : R[id].src;
