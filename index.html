@@ -2110,14 +2110,18 @@ function fromOsm(e) {
   const addr = [[tg["addr:housenumber"], tg["addr:street"]].filter(Boolean).join(" "), tg["addr:city"]].filter(Boolean).join(", ");
   return { id: "osm:" + e.type + e.id, name: tg.name || tg.brand || tg.operator || "", addr, lat, lon, hours: tg.opening_hours || "", phone: tg.phone || tg["contact:phone"] || "", site: tg.website || tg["contact:website"] || "" };
 }
-const NOM_AMENITY = { pharmacy: "pharmacy", bakery: "bakery", supermarket: "supermarket", bikes: "bicycle_rental", public: "townhall", doctor: "doctors", post: "post_office", atm: "atm" };
+const NOM_WORDS = { pharmacy: ["pharmacy"], bakery: ["bakery"], supermarket: ["supermarket", "convenience store"], bikes: ["bicycle rental"], public: ["town hall", "government office"], doctor: ["doctors", "clinic"], post: ["post office"], atm: ["atm", "bank"] };   // plain words the free place search understands
 async function nominatimCategory(cat, center) {   // backup route: the same free place search the text search uses
   const out = [];
   for (const d of [0.03, 0.1]) {   // about 3 km, then about 10 km
     const vb = [center.lon - d, center.lat + d, center.lon + d, center.lat - d].map(x => x.toFixed(4)).join(",");
-    const r = await fetch("https://nominatim.openstreetmap.org/search?" + new URLSearchParams({ amenity: NOM_AMENITY[cat], format: "jsonv2", limit: "40", addressdetails: "1", extratags: "1", "accept-language": lang, viewbox: vb, bounded: "1" }));
-    if (!r.ok) throw new Error("nominatim " + r.status);
-    const j = await r.json(); out.length = 0;
+    out.length = 0; const j = [];
+    for (const w of NOM_WORDS[cat] || []) {   // one word at a time (the service asks for at most one request per second)
+      const r = await fetch("https://nominatim.openstreetmap.org/search?" + new URLSearchParams({ q: w, format: "jsonv2", limit: "40", addressdetails: "1", extratags: "1", "accept-language": lang, viewbox: vb, bounded: "1" }));
+      if (!r.ok) throw new Error("nominatim " + r.status);
+      j.push(...await r.json());
+      if (j.length >= 3) break; await new Promise(ok => setTimeout(ok, 1100));
+    }
     j.forEach(e => { const a = e.address || {}, x = e.extratags || {};
       out.push({ id: "nom:" + e.osm_type + e.osm_id, name: e.name || "", addr: [[a.house_number, a.road].filter(Boolean).join(" "), a.city || a.town || a.village].filter(Boolean).join(", "), lat: +e.lat, lon: +e.lon, hours: x.opening_hours || "", phone: x.phone || "", site: x.website || "" }); });
     if (out.length >= 3) break;
