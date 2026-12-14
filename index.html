@@ -4182,5 +4182,35 @@ LOC.onChange(() => { try { if (st.view === "cab") renderCabinet(); } catch {} })
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 })();
 </script>
+<style>
+.cx-btn{position:absolute;z-index:9999;width:44px;height:44px;margin:0;padding:0;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.cx-btn span{width:26px;height:26px;border-radius:50%;background:rgba(127,127,127,.18);color:inherit;font:600 14px/26px system-ui,sans-serif;text-align:center;opacity:.75}
+.cx-btn:hover span,.cx-btn:focus-visible span{opacity:1;background:rgba(127,127,127,.3)}
+input.cx-on{padding-right:44px!important}
+</style>
+<script>
+/* small ✕ inside any text box that has text: one tap empties it (large 44 px target for phones) */
+(function () {
+  const OK = /^(text|search|email|tel|url|number)?$/;
+  const b = document.createElement("button"); b.type = "button"; b.className = "cx-btn"; b.hidden = true; b.tabIndex = -1;
+  b.setAttribute("aria-label", (document.documentElement.lang || "").startsWith("fr") ? "Effacer" : "Clear"); b.innerHTML = "<span aria-hidden=\"true\">✕</span>";
+  let cur = null;
+  const fits = (i) => i && i.tagName === "INPUT" && OK.test(i.getAttribute("type") || "") && !i.readOnly && !i.disabled && !i.matches("[data-nox]")
+    && !(i.parentElement && i.parentElement.querySelector(":scope > .clr"));   // boxes that already have their own ✕
+  const place = () => {
+    if (!cur || !cur.isConnected || !cur.value || cur.offsetParent === null) { b.hidden = true; if (cur) cur.classList.remove("cx-on"); return; }
+    cur.classList.add("cx-on");
+    const r = cur.getBoundingClientRect();
+    b.style.left = (r.right + scrollX - 44) + "px"; b.style.top = (r.top + scrollY + (r.height - 44) / 2) + "px"; b.hidden = false;
+  };
+  document.addEventListener("focusin", (e) => { if (cur && cur !== e.target) cur.classList.remove("cx-on"); cur = fits(e.target) ? e.target : null; place(); });
+  document.addEventListener("focusout", () => setTimeout(() => { if (document.activeElement !== cur) { if (cur) cur.classList.remove("cx-on"); cur = null; b.hidden = true; } }, 150));
+  document.addEventListener("input", (e) => { if (e.target === cur) place(); });
+  addEventListener("scroll", place, true); addEventListener("resize", place);
+  b.addEventListener("pointerdown", (e) => e.preventDefault());   // keeps the keyboard open on phones
+  b.addEventListener("click", () => { if (!cur) return; cur.value = ""; cur.dispatchEvent(new Event("input", { bubbles: true })); cur.dispatchEvent(new Event("change", { bubbles: true })); cur.focus(); place(); });
+  document.body.append(b);
+})();
+</script>
 </body>
 </html>
