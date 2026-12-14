@@ -379,7 +379,11 @@ html[lang="ar"] .cab-hello,html[lang="zh"] .cab-hello{letter-spacing:0}
 .beta:hover{border-color:#d8a04a}
 .beta-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff8e1;color:#5a3d00;border:1px solid #f0d27a;border-radius:12px;padding:9px 14px;margin:10px auto 0;max-width:1180px;font-size:.9rem;box-sizing:border-box}
 .beta-bar[hidden]{display:none}
-body > .beta-bar{width:calc(100% - 32px);max-width:1040px}   /* same width as the page content */
+body > .beta-bar{width:calc(100% - 32px);max-width:1040px}
+.lang-offer{background:var(--accent-soft);color:var(--ink);border-color:var(--accent)}.lang-offer .bt{flex:1}
+.lang-offer .lo-yes{border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:700;padding:6px 14px;cursor:pointer}
+.lang-offer .bm{color:var(--accent)}
+@media (max-width:480px){.lang-offer{flex-wrap:wrap}}   /* same width as the page content */
 .beta-bar .bt{flex:1;min-width:200px}
 .beta-bar .bt-s{display:none}
 @media (max-width:480px){.beta-bar{padding:7px 10px;font-size:.82rem;gap:6px;flex-wrap:nowrap}.beta-bar .bt{min-width:0}.beta-bar .bt-l{display:none}.beta-bar .bt-s{display:inline}}
@@ -422,6 +426,7 @@ body > .beta-bar{width:calc(100% - 32px);max-width:1040px}   /* same width as th
   </div>
   </div>
 </header>
+<div class="beta-bar lang-offer" id="langOffer" role="status" hidden><span class="bt" id="loText"></span><button type="button" class="lo-yes" id="loYes"></button><button type="button" class="bm" id="loNo"></button></div>
 <div class="beta-bar" id="betaBar" role="status" hidden><span class="bt" id="betaText"></span><button type="button" class="bm" id="betaMore"></button><button type="button" class="bx" id="betaX" aria-label="Close">✕</button></div>
 <dialog id="betaDlg" aria-labelledby="betaT"><div class="bd"><h2 id="betaT"></h2><p class="bv" id="betaV"></p><p id="betaP1"></p><p id="betaP2"></p><p id="betaP3"></p><h2 id="betaNewT" style="font-size:1rem;margin-top:6px"></h2><ul id="betaNotes"></ul><button type="button" class="bc" id="betaClose"></button></div></dialog>
 <div class="flash-wrap"><p class="flash" id="flash" role="status" hidden></p></div>
@@ -2206,6 +2211,25 @@ Store.init();
 let saved=null; try{ saved=localStorage.getItem("apa_lang"); }catch(e){}
 const navLang = (navigator.language||"en").slice(0,2);
 setLang(saved && T[saved] ? saved : (T[navLang] ? navLang : "en"));
+/* Language of the visitor's country: offered once, never forced. Cloudflare tells the site only the country
+   (/cdn-cgi/trace, same site): no outside service, and the IP address is not shared with anyone. */
+(async ()=>{
+  try{ if(localStorage.getItem("apa_lang_offer")) return; }catch(e){ return; }
+  const BY = { fr:"FR BE LU MC CH SN CI ML BF NE TG BJ CM GA CG CD MG GN TD CF DJ KM HT RE GP MQ GF YT NC PF PM BL MF WF", zh:"CN TW HK MO", ar:"SA AE EG MA DZ TN LY SD JO LB SY IQ KW QA BH OM YE PS MR" };
+  let cc = "";
+  try{ const t = await (await fetch("/cdn-cgi/trace", {cache:"no-store"})).text(); cc = (/^loc=([A-Z]{2})$/m.exec(t)||[])[1]||""; }catch(e){ return; }
+  const want = Object.keys(BY).find(k => BY[k].split(" ").includes(cc));
+  if(!want || want===lang || !T[want]) return;
+  const Q = { fr:["Voir le site en français ?","Oui, en français"], zh:["以中文查看本网站？","是，使用中文"], ar:["عرض الموقع بالعربية؟","نعم، بالعربية"] };
+  const KEEP = { en:"No, keep English", fr:"Non, garder le français", zh:"不，保留中文", ar:"لا، أبقِ العربية" };
+  const bar = $("langOffer"), done = () => { bar.hidden = true; try{ localStorage.setItem("apa_lang_offer","1"); }catch(e){} };
+  $("loText").textContent = Q[want][0]; $("loText").lang = want;
+  $("loYes").textContent = Q[want][1]; $("loYes").lang = want;
+  $("loNo").textContent = KEEP[lang] || KEEP.en;
+  $("loYes").onclick = () => { done(); setLang(want); };
+  $("loNo").onclick = done;
+  bar.hidden = false;
+})();
 showView("s1");
 route();
 // restore a signed-in session
