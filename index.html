@@ -1843,11 +1843,19 @@ const mt = (k, v) => { let s = (MP_TXT[lang] || MP_TXT.en)[k] ?? MP_TXT.en[k] ??
 const SHORT_CC = { GB: "UK", US: "USA", AE: "UAE" };   // common short names, in English
 const ccName = (c) => lang === "en" && SHORT_CC[c] ? SHORT_CC[c] : countryName(c, lang);
 const ADDR = { search: ["https://data.geopf.fr/geocodage/search", "https://api-adresse.data.gouv.fr/search/"], reverse: ["https://data.geopf.fr/geocodage/reverse", "https://api-adresse.data.gouv.fr/reverse/"] };
+const addrCache = new Map();   // answers already received: the same letters answer at once
 async function addrGet(kind, params) {
-  for (const base of ADDR[kind]) {
-    try { const r = await fetch(base + "?" + new URLSearchParams(params)); if (r.ok) return await r.json(); } catch (e) {}
-  }
-  throw new Error("address service");
+  const qs = new URLSearchParams(params).toString(), key = kind + "?" + qs;
+  if (addrCache.has(key)) return addrCache.get(key);
+  // ask both addresses of the national service at the same time; the first good answer wins, the other is stopped
+  const ctl = ADDR[kind].map(() => new AbortController());
+  const one = (base, i) => fetch(base + "?" + qs, { signal: ctl[i].signal }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  try {
+    const j = await Promise.any(ADDR[kind].map(one));
+    ctl.forEach(c => { try { c.abort(); } catch (e) {} });
+    if (addrCache.size > 80) addrCache.delete(addrCache.keys().next().value);
+    addrCache.set(key, j); return j;
+  } catch (e) { throw new Error("address service"); }
 }
 function cityArea(pc, city) {   // Lyon 2e, Paris 11e, Marseille 4e: worked out from the postal code
   const ord = (n) => n === 1 ? "1er" : n + "e"; let m;
@@ -1924,6 +1932,7 @@ function placeForm(onSaved, extra) {
   const run = async () => {
     const my = ++seq, v = q.value.trim(); chosen = null; found.hidden = true; if (man.hidden) sv.hidden = true;
     if (v.length < 3) { list.hidden = true; return; }
+    if (list.hidden || !list.children.length) { list.textContent = ""; list.append(el("p", "mp-txt mp-note", mt("searching"))); list.hidden = false; }
     try {
       const j = await addrGet("search", { q: v, limit: "5", autocomplete: "1" });
       if (my !== seq) return;
@@ -1931,7 +1940,7 @@ function placeForm(onSaved, extra) {
       drawList(res.length ? "" : mt("none"));
     } catch (e) { if (my === seq) { res = []; drawList(mt("frOnly")); } }
   };
-  q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(run, 250); });
+  q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(run, 200); });
   q.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown" && !list.hidden) { const f = list.querySelector("button"); if (f) { e.preventDefault(); f.focus(); } }
     else if (e.key === "Enter") { e.preventDefault(); const f = list.hidden ? null : list.querySelector("[data-i]"); if (f) f.click(); else { clearTimeout(t); run(); } }
