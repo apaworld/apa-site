@@ -2258,7 +2258,7 @@ async function searchCategory(cat, center) {
   catch (e) { console.warn("Overpass failed, using the place search", e && e.message); }
   // the same search as typing the word (it works): the button's own word in the user's language first, then English words
   const words = [mpt("cat")[cat]].concat(NOM_WORDS[cat] || []);
-  const c = MAP_CATS.find(x => x[0] === cat), fits = (r) => r.type && c && c[2].includes('"' + r.type + '"') && distKm(center, r) <= 30;   // never far away, never a name match only
+  const c = MAP_CATS.find(x => x[0] === cat), kinds = c ? c[2].match(/[a-z_]+/g) : [], fits = (r) => r.type && kinds.includes(r.type) && distKm(center, r) <= 30;   // every kind of the button (doctors, clinic, hospital…)   // never far away, never a name match only
   for (const w of words) { const r = (await searchText(w, center)).filter(fits); if (r.length) return r; await new Promise(ok => setTimeout(ok, 1100)); }
   return [];
 }
