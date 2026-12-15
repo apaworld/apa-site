@@ -680,12 +680,14 @@ body > .beta-bar{width:calc(100% - 32px);max-width:1040px}
     </div>
     <form class="sec" id="fName" novalidate>
       <h2 data-t="nameTitle"></h2>
+      <p class="sub" data-t="nameNote"></p>
       <div class="row">
         <div class="field"><label class="lbl" for="fn2" data-t="firstName"></label><input class="inp" id="fn2" autocomplete="given-name"></div>
         <div class="field"><label class="lbl" for="ln2" data-t="lastName"></label><input class="inp" id="ln2" autocomplete="family-name"></div>
       </div>
       <p class="err" id="nameErr"></p>
       <div class="actions"><button class="btn" type="submit" data-t="save"></button><span class="okmsg" id="nameOk" role="status"></span></div>
+      <p class="sub" id="nameLast"></p>
     </form>
     <form class="sec" id="fEmail" novalidate>
       <h2 data-t="emailTitle"></h2>
@@ -770,7 +772,7 @@ const LANGS = [
 ];
 const T = {
 en:{heroHours:"8,760 hours a year.",heroTitle:"Your agent works every one of them.",heroSub:"Tell it who you are and where you want to go. It searches for solutions worldwide and starts small helper agents for each task.",steps:["Account","Verify","Situation","Goals"],
-firstName:"First name",lastName:"Surname",email:"Email",password:"Password",show:"Show",hide:"Hide",pwGen:"Generate a strong password",pwCopy:"Copy",pwCopied:"Copied. Save it in your password manager.",pwGenNote:"Strong password created. Copy it or let your browser save it.",pwHint:"At least 8 characters, including a letter and a number.",pw1:"Weak",pw2:"Fair",pw3:"Strong",
+nameNote:"You can change your name once every 30 days, to protect your account against impersonation.",nameWait:"You already changed your name on {d0}. Next change possible on {d}.",nameSaved:"✓ Saved. Next change possible on {d}.",nameLast:"Name changed on {d0}. Next change possible on {d}.",firstName:"First name",lastName:"Surname",email:"Email",password:"Password",show:"Show",hide:"Hide",pwGen:"Generate a strong password",pwCopy:"Copy",pwCopied:"Copied. Save it in your password manager.",pwGenNote:"Strong password created. Copy it or let your browser save it.",pwHint:"At least 8 characters, including a letter and a number.",pw1:"Weak",pw2:"Fair",pw3:"Strong",
 country:"Country",countrySearch:"Search by name or code, e.g. USA, UK",countryPick:"Choose your country",suggested:"Suggested for you",allCountries:"All countries",detectedIp:"Detected from your connection. Change it if it's wrong.",detectedDevice:"Guessed from your device settings. Change it if it's wrong.",noMatch:"No country matches “{q}”.",
 createAccount:"Create account",checking:"Checking…",errRequired:"Fill in this field.",errEmail:"Enter an email like name@example.com.",errTaken:"This email already has an account. Each email can register only once.",errPw:"Use at least 8 characters with a letter and a number.",errCountry:"Choose a country.",
 verifyTitle:"Check your inbox",verifySent:"We sent a 6-digit code to {email}.",demoCode:"Demo mode: no email is actually sent. Your code is {code}",codeLabel:"Verification code",verify:"Verify email",resend:"Send a new code",resendIn:"New code available in {s}s",errCode:"That code doesn't match. {n} tries left.",errExpired:"This code expired. Send a new one.",errLocked:"Too many tries. Send a new code.",changeEmail:"Change email",verified:"Email verified.",
@@ -792,7 +794,7 @@ sumName:"Name",sumEmail:"Email",sumCountry:"Country",sumSituation:"Situation",su
 footer:"Beta version. Real email delivery and 24/7 follow-up will come with our server."},
 
 fr:{heroHours:"8 760 heures par an.",heroTitle:"Votre agent travaille chacune d’entre elles.",heroSub:"Dites-lui qui vous êtes et où vous voulez aller. Il cherche des solutions dans le monde entier et lance de petits agents pour chaque tâche.",steps:["Compte","Vérification","Situation","Objectifs"],
-firstName:"Prénom",lastName:"Nom",email:"E-mail",password:"Mot de passe",show:"Afficher",hide:"Masquer",pwGen:"Générer un mot de passe fort",pwCopy:"Copier",pwCopied:"Copié. Enregistrez-le dans votre gestionnaire de mots de passe.",pwGenNote:"Mot de passe fort créé. Copiez-le ou laissez votre navigateur l’enregistrer.",pwHint:"Au moins 8 caractères, dont une lettre et un chiffre.",pw1:"Faible",pw2:"Moyen",pw3:"Fort",
+nameNote:"Vous pouvez modifier votre nom une fois tous les 30 jours, pour protéger votre compte contre l’usurpation d’identité.",nameWait:"Vous avez déjà modifié votre nom le {d0}. Prochain changement possible le {d}.",nameSaved:"✓ Enregistré. Prochain changement possible le {d}.",nameLast:"Nom modifié le {d0}. Prochain changement possible le {d}.",firstName:"Prénom",lastName:"Nom",email:"E-mail",password:"Mot de passe",show:"Afficher",hide:"Masquer",pwGen:"Générer un mot de passe fort",pwCopy:"Copier",pwCopied:"Copié. Enregistrez-le dans votre gestionnaire de mots de passe.",pwGenNote:"Mot de passe fort créé. Copiez-le ou laissez votre navigateur l’enregistrer.",pwHint:"Au moins 8 caractères, dont une lettre et un chiffre.",pw1:"Faible",pw2:"Moyen",pw3:"Fort",
 country:"Pays",countrySearch:"Rechercher par nom ou code, ex. USA, UK",countryPick:"Choisissez votre pays",suggested:"Suggéré pour vous",allCountries:"Tous les pays",detectedIp:"Détecté à partir de votre connexion. Modifiez-le s’il est faux.",detectedDevice:"Déduit des réglages de votre appareil. Modifiez-le s’il est faux.",noMatch:"Aucun pays ne correspond à « {q} ».",
 createAccount:"Créer mon compte",checking:"Vérification…",errRequired:"Remplissez ce champ.",errEmail:"Saisissez un e-mail comme nom@exemple.com.",errTaken:"Cet e-mail a déjà un compte. Chaque e-mail ne peut s’inscrire qu’une seule fois.",errPw:"Utilisez au moins 8 caractères avec une lettre et un chiffre.",errCountry:"Choisissez un pays.",
 verifyTitle:"Consultez votre boîte mail",verifySent:"Nous avons envoyé un code à 6 chiffres à {email}.",demoCode:"Mode démo : aucun e-mail n’est réellement envoyé. Votre code est {code}",codeLabel:"Code de vérification",verify:"Vérifier l’e-mail",resend:"Envoyer un nouveau code",resendIn:"Nouveau code disponible dans {s} s",errCode:"Ce code ne correspond pas. Encore {n} essai(s).",errExpired:"Ce code a expiré. Demandez-en un nouveau.",errLocked:"Trop d’essais. Demandez un nouveau code.",changeEmail:"Modifier l’e-mail",verified:"E-mail vérifié.",
@@ -814,7 +816,7 @@ sumName:"Nom",sumEmail:"E-mail",sumCountry:"Pays",sumSituation:"Situation",sumGo
 footer:"Version bêta. L’envoi réel d’e-mails et le suivi 24 h/24 arriveront avec notre serveur."},
 
 zh:{heroHours:"一年 8760 小时。",heroTitle:"您的智能体每一小时都在为您工作。",heroSub:"告诉它您是谁、想去哪里。它会在全球范围内寻找解决方案，并为每项任务启动小型助手智能体。",steps:["账户","验证","现状","目标"],
-firstName:"名",lastName:"姓",email:"电子邮箱",password:"密码",show:"显示",hide:"隐藏",pwGen:"生成强密码",pwCopy:"复制",pwCopied:"已复制。请保存在您的密码管理器中。",pwGenNote:"已生成强密码。请复制，或让浏览器保存。",pwHint:"至少 8 个字符，需包含字母和数字。",pw1:"弱",pw2:"中",pw3:"强",
+nameNote:"为防止他人冒用身份，您每 30 天只能修改一次姓名。",nameWait:"您已于 {d0} 修改过姓名。下次可修改日期：{d}。",nameSaved:"✓ 已保存。下次可修改日期：{d}。",nameLast:"姓名修改于 {d0}。下次可修改日期：{d}。",firstName:"名",lastName:"姓",email:"电子邮箱",password:"密码",show:"显示",hide:"隐藏",pwGen:"生成强密码",pwCopy:"复制",pwCopied:"已复制。请保存在您的密码管理器中。",pwGenNote:"已生成强密码。请复制，或让浏览器保存。",pwHint:"至少 8 个字符，需包含字母和数字。",pw1:"弱",pw2:"中",pw3:"强",
 country:"国家/地区",countrySearch:"按名称或代码搜索，例如 USA、UK",countryPick:"选择您的国家/地区",suggested:"为您推荐",allCountries:"所有国家/地区",detectedIp:"根据您的网络连接检测，如有误请更改。",detectedDevice:"根据您的设备设置推测，如有误请更改。",noMatch:"没有与“{q}”匹配的国家/地区。",
 createAccount:"创建账户",checking:"正在检查…",errRequired:"请填写此项。",errEmail:"请输入有效邮箱，例如 name@example.com。",errTaken:"此邮箱已注册。每个邮箱只能注册一次。",errPw:"请使用至少 8 个字符，并包含字母和数字。",errCountry:"请选择国家/地区。",
 verifyTitle:"请查收邮件",verifySent:"我们已向 {email} 发送 6 位验证码。",demoCode:"演示模式：不会真正发送邮件。您的验证码是 {code}",codeLabel:"验证码",verify:"验证邮箱",resend:"发送新验证码",resendIn:"{s} 秒后可重新发送",errCode:"验证码不正确，还剩 {n} 次机会。",errExpired:"验证码已过期，请重新发送。",errLocked:"尝试次数过多，请重新发送验证码。",changeEmail:"更换邮箱",verified:"邮箱已验证。",
@@ -836,7 +838,7 @@ sumName:"姓名",sumEmail:"邮箱",sumCountry:"国家/地区",sumSituation:"现�
 footer:"测试版。真实邮件发送和全天候跟进将随我们的服务器上线。"},
 
 ar:{heroHours:"٨٧٦٠ ساعة في السنة.",heroTitle:"ووكيلك يعمل من أجلك في كل ساعة منها.",heroSub:"أخبره مَن أنت وإلى أين تريد أن تصل. يبحث عن حلول حول العالم ويُطلق وكلاء مساعدين صغارًا لكل مهمة.",steps:["الحساب","التحقق","الوضع الحالي","الأهداف"],
-firstName:"الاسم",lastName:"اسم العائلة",email:"البريد الإلكتروني",password:"كلمة المرور",show:"إظهار",hide:"إخفاء",pwGen:"إنشاء كلمة مرور قوية",pwCopy:"نسخ",pwCopied:"تم النسخ. احفظها في مدير كلمات المرور.",pwGenNote:"تم إنشاء كلمة مرور قوية. انسخها أو دع المتصفح يحفظها.",pwHint:"٨ أحرف على الأقل، تتضمن حرفًا ورقمًا.",pw1:"ضعيفة",pw2:"متوسطة",pw3:"قوية",
+nameNote:"يمكنك تغيير اسمك مرة كل 30 يومًا، لحماية حسابك من انتحال الهوية.",nameWait:"لقد غيّرت اسمك بالفعل في {d0}. التغيير التالي ممكن في {d}.",nameSaved:"✓ تم الحفظ. التغيير التالي ممكن في {d}.",nameLast:"تم تغيير الاسم في {d0}. التغيير التالي ممكن في {d}.",firstName:"الاسم",lastName:"اسم العائلة",email:"البريد الإلكتروني",password:"كلمة المرور",show:"إظهار",hide:"إخفاء",pwGen:"إنشاء كلمة مرور قوية",pwCopy:"نسخ",pwCopied:"تم النسخ. احفظها في مدير كلمات المرور.",pwGenNote:"تم إنشاء كلمة مرور قوية. انسخها أو دع المتصفح يحفظها.",pwHint:"٨ أحرف على الأقل، تتضمن حرفًا ورقمًا.",pw1:"ضعيفة",pw2:"متوسطة",pw3:"قوية",
 country:"البلد",countrySearch:"ابحث بالاسم أو الرمز، مثل USA أو UK",countryPick:"اختر بلدك",suggested:"مقترح لك",allCountries:"جميع البلدان",detectedIp:"تم التعرّف عليه من اتصالك. غيّره إن كان خاطئًا.",detectedDevice:"تم تخمينه من إعدادات جهازك. غيّره إن كان خاطئًا.",noMatch:"لا يوجد بلد يطابق «{q}».",
 createAccount:"إنشاء الحساب",checking:"جارٍ التحقق…",errRequired:"املأ هذا الحقل.",errEmail:"أدخل بريدًا إلكترونيًا مثل name@example.com.",errTaken:"هذا البريد مسجّل بالفعل. يمكن لكل بريد التسجيل مرة واحدة فقط.",errPw:"استخدم ٨ أحرف على الأقل مع حرف ورقم.",errCountry:"اختر بلدًا.",
 verifyTitle:"تحقّق من بريدك",verifySent:"أرسلنا رمزًا من ٦ أرقام إلى {email}.",demoCode:"وضع تجريبي: لا يُرسَل أي بريد فعليًا. رمزك هو {code}",codeLabel:"رمز التحقق",verify:"تأكيد البريد",resend:"إرسال رمز جديد",resendIn:"يمكنك طلب رمز جديد بعد {s} ث",errCode:"الرمز غير صحيح. تبقّت {n} محاولات.",errExpired:"انتهت صلاحية الرمز. اطلب رمزًا جديدًا.",errLocked:"محاولات كثيرة. اطلب رمزًا جديدًا.",changeEmail:"تغيير البريد",verified:"تم تأكيد البريد.",
@@ -1245,6 +1247,7 @@ function renderSteps(){
     const b=document.createElement("b"); b.textContent=k; li.append(b, document.createTextNode(name)); ol.appendChild(li);
   });
 }
+function paintNameLast(){ const p=st.profile, el=$("nameLast"); if(!el) return; el.textContent = p&&p.nameChangedAt ? t("nameLast",{d0:fmtDate(p.nameChangedAt), d:fmtDate(new Date(Date.parse(p.nameChangedAt)+30*864e5).toISOString())}) : ""; }
 function setOk(id, key, vars){ const el=$(id); if(!key){ el.textContent=""; delete el.dataset.k; return; } el.dataset.k=key; el.dataset.v=JSON.stringify(vars||null); el.textContent=t(key,vars); clearTimeout(el._t); el._t=setTimeout(()=>setOk(id),6000); }
 /* all dates use the French standard DD/MM/YYYY and 24-hour time, in every language */
 const pad2 = n => String(n).padStart(2,"0");
@@ -1545,7 +1548,7 @@ function openCabinet(tab){
   const asked = pendingTab; pendingTab = null; try{ sessionStorage.removeItem("apa_tab"); }catch(e){}
   st.tab = asked || tab || st.tab || "today"; st.domain = st.domain || "social";
   const p = st.profile;
-  $("fn2").value=p.firstName; $("ln2").value=p.lastName;
+  $("fn2").value=p.firstName; $("ln2").value=p.lastName; paintNameLast();
   showView("cab"); renderCabinet();
 }
 function renderCabinet(){
@@ -1804,8 +1807,13 @@ $("photoRemove").onclick = async ()=>{ await removePhoto(); $("photoIn").focus()
 $("fName").addEventListener("submit", async e=>{
   e.preventDefault(); const a=$("fn2").value.trim(), b=$("ln2").value.trim();
   setErr("nameErr"); if(!a||!b) return setErr("nameErr","errRequired");
-  st.profile.firstName=a; st.profile.lastName=b; await Store.saveProfile(st.profile);
-  renderCabinet(); renderTopUser(); setOk("nameOk","saved");
+  const p=st.profile; if(a===p.firstName && b===p.lastName) return setOk("nameOk","saved");
+  // name changes: free during the first 24 hours (typos), then once every 30 days against impersonation; old names kept privately
+  const now=Date.now(), free=now-Date.parse(p.createdAt||0) < 864e5, next=p.nameChangedAt ? Date.parse(p.nameChangedAt)+30*864e5 : 0;
+  if(!free && next>now) return setErr("nameErr","nameWait",{d:fmtDate(new Date(next).toISOString()), d0:fmtDate(p.nameChangedAt)});
+  (p.nameHistory=p.nameHistory||[]).push({first:p.firstName,last:p.lastName,until:new Date(now).toISOString()});
+  p.firstName=a; p.lastName=b; if(!free) p.nameChangedAt=new Date(now).toISOString(); await Store.saveProfile(p);
+  renderCabinet(); renderTopUser(); setOk("nameOk", free?"saved":"nameSaved", {d:fmtDate(new Date(now+30*864e5).toISOString())}); paintNameLast();
 });
 $("fEmail").addEventListener("submit", async e=>{
   e.preventDefault(); setErr("neErr");
