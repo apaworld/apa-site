@@ -2530,7 +2530,7 @@ function renderJobsTab(){
   const jwp=st.profile.jobWish; if(jwp && jwp.q && !jobsSt.q && !jobsSt.wishUsed){ jobsSt.wishUsed=true; jobsSt.autoRun=true;
     if(jwp.abroad && jwp.abroad.length && !jwp.near && !jwp.country){ const c=jwp.abroad[0].toLowerCase(); jobsSt.cc = c==="uk"?"gb":c; jobsSt.homeUsed=true; } }
   if(jwp && jwp.q && jobsSt.autoRun && !jobsSt.q) jobsSt.q = jobQuery(jwp, jobsSt.cc);
-  const hm=st.profile.home; if(hm && hm.city && !jobsSt.city && !jobsSt.homeUsed && (!jwp || jwp.near !== false)){ jobsSt.city=hm.city; jobsSt.homeUsed=true; const hc=(hm.cc||"").toLowerCase(); if(JOBS_CC.includes(hc)) jobsSt.cc=hc; }   // My place fills the city once
+  const hm=st.profile.home; if(hm && hm.city && !jobsSt.city && !jobsSt.homeUsed && (!jwp || jwp.near !== false)){ jobsSt.city=hm.city; jobsSt.homeUsed=true; const hc=(hm.cc||"").toLowerCase(); if(JOBS_CC.includes(hc)) jobsSt.cc=hc; if(jobsSt.q && jobsSt.state!=="idle") jobsSt.autoRun=true; }   // My place fills the city once; offers already shown without it are searched again near home
   box.textContent="";
   box.appendChild(el("h2","tab-h",t("jobsTitle")));
   box.appendChild(el("p","note",t("jobsSub")));
