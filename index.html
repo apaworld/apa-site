@@ -228,6 +228,7 @@ legend{font-size:.88rem;font-weight:600;margin-bottom:8px;padding:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip-other span{border-style:dashed!important;color:var(--accent)}.chip-other input:checked+span{color:var(--accent-ink)}
 .other-inp{margin-top:8px;max-width:520px}
+.mp-city .sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mp-city .sugg .mp-txt{width:100%;margin:0}.mp-city .sugg button{border:1px solid var(--line,#ddd);border-radius:10px;background:var(--soft,#f4f4f7);padding:6px 10px;cursor:pointer;font:inherit;color:inherit;text-align:start}.mp-city .sugg button small{display:block;opacity:.7;font-size:.78rem}.mp-city .sugg button:hover{background:var(--accent-soft,#eef)}
 .jw-box{margin:-6px 0 18px}
 .jw-add{border:1.5px dashed var(--accent);background:none;color:var(--accent);border-radius:12px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;width:100%;text-align:start}
 .jw-add small{color:var(--muted);font-weight:500}
@@ -1849,25 +1850,25 @@ const jobsSt = {q:"", cc:null, city:"", items:null, count:null, state:"idle"};
    Address suggestions: the French national address service (adresse.data.gouv.fr / data.geopf.fr), free, no account.
    Only the address is kept (coordinates rounded to about 100 m); the live position used by ➤ is never saved. */
 const MP_TXT = {
-en:{askT:"Where do you live?",askS:"Used for your clock, weather, jobs and news. Optional, you can change it any time.",guess:"{place} (guessed)",yes:"Yes",later:"Later",close:"Close",
+en:{nst:"Number and street (optional)",pcCities:"Choose your town:",askT:"Where do you live?",askS:"Used for your clock, weather, jobs and news. Optional, you can change it any time.",guess:"{place} (guessed)",yes:"Yes",later:"Later",close:"Close",
 ph:"Number and street, e.g. 1 rue de la République",geo:"Use my current position",geoT:"Use your current position for your address?",geoS:"APA uses it only to fill in your address. Your exact position is not saved. Your browser will ask for permission.",
 geoUse:"Use my position",geoType:"Type the address instead",geoWait:"Finding your position…",geoNo:"Location permission was refused. You can type your address instead.",geoFail:"Your position could not be matched to an address. Type it instead.",
 manual:"Enter my address manually",num:"Number",street:"Street",pc:"Postal code",city:"City",country:"Country",found:"Found: {line}",save:"Save",saved:"Saved: {line}. You can change it any time in Time and place.",
 priv:"Your address stays private. It's only used for local information near you, never shown to other users.",none:"No address found. Check the spelling, or enter it manually.",frOnly:"Address suggestions work in France for now. Elsewhere, enter it manually.",
 needCity:"Enter at least your city.",searching:"Searching…",mpT:"My place",mpS:"Optional. Your home address makes local information more precise: weather, jobs near you, Vélo'v stations. Never required.",cur:"Saved: {line}",del:"Delete",delOk:"Deleted.",err:"Saving did not work. Try again."},
-fr:{askT:"Où habitez-vous ?",askS:"Pour votre horloge, la météo, l’emploi et les actualités. Facultatif, modifiable à tout moment.",guess:"{place} (deviné)",yes:"Oui",later:"Plus tard",close:"Fermer",
+fr:{nst:"Numéro et rue (facultatif)",pcCities:"Choisissez votre commune :",askT:"Où habitez-vous ?",askS:"Pour votre horloge, la météo, l’emploi et les actualités. Facultatif, modifiable à tout moment.",guess:"{place} (deviné)",yes:"Oui",later:"Plus tard",close:"Fermer",
 ph:"Numéro et rue, ex. 1 rue de la République",geo:"Utiliser ma position actuelle",geoT:"Utiliser votre position actuelle pour votre adresse ?",geoS:"APA l’utilise seulement pour remplir votre adresse. Votre position exacte n’est pas enregistrée. Votre navigateur vous demandera l’autorisation.",
 geoUse:"Utiliser ma position",geoType:"Taper plutôt l’adresse",geoWait:"Recherche de votre position…",geoNo:"L’accès à la position a été refusé. Vous pouvez taper votre adresse.",geoFail:"Votre position n’a pas pu être reliée à une adresse. Tapez-la plutôt.",
 manual:"Saisir mon adresse manuellement",num:"Numéro",street:"Rue",pc:"Code postal",city:"Ville",country:"Pays",found:"Trouvé : {line}",save:"Enregistrer",saved:"Enregistré : {line}. Modifiable à tout moment dans Heure et lieu.",
 priv:"Votre adresse reste privée. Elle sert seulement aux informations locales près de chez vous, et n’est jamais montrée aux autres utilisateurs.",none:"Aucune adresse trouvée. Vérifiez l’orthographe ou saisissez-la manuellement.",frOnly:"Les suggestions d’adresse fonctionnent en France pour l’instant. Ailleurs, saisissez-la manuellement.",
 needCity:"Indiquez au moins votre ville.",searching:"Recherche…",mpT:"Mon lieu",mpS:"Facultatif. Votre adresse rend les informations locales plus précises : météo, emplois près de chez vous, stations Vélo’v. Jamais obligatoire.",cur:"Enregistré : {line}",del:"Supprimer",delOk:"Supprimé.",err:"L’enregistrement n’a pas fonctionné. Réessayez."},
-zh:{askT:"您住在哪里？",askS:"用于您的时钟、天气、工作和新闻。可选，随时可以更改。",guess:"{place}（推测）",yes:"是",later:"稍后",close:"关闭",
+zh:{nst:"门牌号和街道（可选）",pcCities:"请选择您的城镇：",askT:"您住在哪里？",askS:"用于您的时钟、天气、工作和新闻。可选，随时可以更改。",guess:"{place}（推测）",yes:"是",later:"稍后",close:"关闭",
 ph:"门牌号和街道，例如 1 rue de la République",geo:"使用我当前的位置",geoT:"使用您当前的位置填写地址？",geoS:"APA 仅用它来填写您的地址，不会保存您的精确位置。浏览器会请求您的许可。",
 geoUse:"使用我的位置",geoType:"改为输入地址",geoWait:"正在查找您的位置…",geoNo:"位置权限被拒绝。您可以手动输入地址。",geoFail:"无法将您的位置匹配到地址，请手动输入。",
 manual:"手动输入地址",num:"门牌号",street:"街道",pc:"邮政编码",city:"城市",country:"国家",found:"已找到：{line}",save:"保存",saved:"已保存：{line}。可随时在“时间与地点”中更改。",
 priv:"您的地址保持私密，仅用于您附近的本地信息，绝不会显示给其他用户。",none:"未找到地址。请检查拼写，或手动输入。",frOnly:"目前地址建议仅适用于法国。其他地区请手动输入。",
 needCity:"请至少填写您的城市。",searching:"正在搜索…",mpT:"我的地点",mpS:"可选。填写住址可让本地信息更精确：天气、附近工作、Vélo'v 站点。从不强制。",cur:"已保存：{line}",del:"删除",delOk:"已删除。",err:"保存失败，请重试。"},
-ar:{askT:"أين تسكن؟",askS:"يُستخدم لساعتك والطقس والوظائف والأخبار. اختياري، ويمكنك تغييره في أي وقت.",guess:"{place} (تقديري)",yes:"نعم",later:"لاحقًا",close:"إغلاق",
+ar:{nst:"الرقم والشارع (اختياري)",pcCities:"اختر بلدتك:",askT:"أين تسكن؟",askS:"يُستخدم لساعتك والطقس والوظائف والأخبار. اختياري، ويمكنك تغييره في أي وقت.",guess:"{place} (تقديري)",yes:"نعم",later:"لاحقًا",close:"إغلاق",
 ph:"الرقم والشارع، مثال: 1 rue de la République",geo:"استخدام موقعي الحالي",geoT:"استخدام موقعك الحالي لعنوانك؟",geoS:"يستخدمه APA فقط لملء عنوانك، ولا يحفظ موقعك الدقيق. سيطلب متصفحك الإذن.",
 geoUse:"استخدام موقعي",geoType:"كتابة العنوان بدلًا من ذلك",geoWait:"جارٍ تحديد موقعك…",geoNo:"تم رفض إذن الموقع. يمكنك كتابة عنوانك بدلًا من ذلك.",geoFail:"تعذّر ربط موقعك بعنوان. اكتبه بدلًا من ذلك.",
 manual:"إدخال عنواني يدويًا",num:"الرقم",street:"الشارع",pc:"الرمز البريدي",city:"المدينة",country:"البلد",found:"تم العثور على: {line}",save:"حفظ",saved:"تم الحفظ: {line}. يمكنك تغييره في أي وقت من «الوقت والمكان».",
@@ -1927,7 +1928,7 @@ async function saveHome(home) {
 let mpSeq = 0;
 const GEO_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 3 10.5l7.5 3L13.5 21z"/></svg>';
 /* the address form, used by the first-login card and by My place */
-function placeForm(onSaved, extra) {
+function placeForm(onSaved, extra, guess) {
   const n = ++mpSeq, wrap = el("div", "mp");
   const fw = el("div", "mp-f");
   const lab = el("label", "sr", mt("ph")); lab.htmlFor = "mpQ" + n;
@@ -1935,7 +1936,7 @@ function placeForm(onSaved, extra) {
   q.dir = "auto"; q.setAttribute("aria-autocomplete", "list"); q.setAttribute("aria-controls", "mpL" + n);
   const gb = el("button", "mp-geo"); gb.type = "button"; gb.innerHTML = GEO_SVG; gb.title = mt("geo"); gb.setAttribute("aria-label", mt("geo"));
   fw.append(lab, q, gb);
-  if (st.profile && st.profile.home) greyBox(q, homeAddr(st.profile.home));
+  if (st.profile && st.profile.home) greyBox(q, [st.profile.home.num, st.profile.home.street].filter(Boolean).join(" "));
   const list = el("div", "mp-list"); list.id = "mpL" + n; list.hidden = true;
   const ask = el("div", "mp-ask"); ask.hidden = true; ask.setAttribute("role", "group"); ask.setAttribute("aria-label", mt("geoT"));
   ask.append(el("p", "mp-askt", mt("geoT")), el("p", "mp-txt", mt("geoS")));
@@ -1949,17 +1950,23 @@ function placeForm(onSaved, extra) {
   iNum.autocomplete = "address-line1"; iStreet.autocomplete = "address-line1"; iPc.autocomplete = "postal-code"; iCity.autocomplete = "address-level2";
   CODES.map(c => [c, ccName(c)]).sort((a, b) => a[1].localeCompare(b[1], lang)).forEach(([c, nm]) => { const o = document.createElement("option"); o.value = c; o.textContent = nm; iCc.appendChild(o); });
   iCc.value = (st.profile && st.profile.country) || "FR"; if (!iCc.value) iCc.value = "FR";
-  const r1 = el("div", "mp-row1"); r1.append(fld("num", "mp-num", iNum), fld("street", "", iStreet));
-  const r2 = el("div", "mp-row1"); r2.append(fld("pc", "mp-num", iPc), fld("city", "", iCity));
-  man.append(r1, r2, fld("country", "", iCc));
+  // one line each: Country → Postal code → City → Number and street (the street box also finds full addresses, postal code included)
+  const cityBox = el("div", "mp-city"); const cityF = fld("city", "", iCity); cityF.append(cityBox);
+  iPc.inputMode = "numeric";
+  const nstL = el("label", "lbl", mt("nst")); nstL.htmlFor = q.id;
+  man.append(fld("country", "", iCc), fld("pc", "", iPc), cityF, nstL); man.hidden = false;
+  let cityGeo = null;   // coordinates of the chosen city, when picked from the suggestions
+  if (guess) { if (guess.cc) iCc.value = guess.cc; iCity.value = guess.name; cityGeo = { name: guess.name, lat: guess.lat, lon: guess.lon }; }
+  else if (st.profile && st.profile.home) { const h = st.profile.home; if (h.cc) iCc.value = h.cc; greyBox(iPc, h.pc || ""); greyBox(iCity, h.city || ""); }
   const found = el("p", "okmsg mp-found"); found.hidden = true; found.setAttribute("role", "status");
   const msg = el("p", "err"); msg.setAttribute("role", "status");
   const priv = el("p", "mp-priv"); priv.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>'; priv.append(document.createTextNode(mt("priv")));
   const acts = el("div", "actions"); const sv = el("button", "btn mp-save", mt("save")); sv.type = "button"; sv.hidden = true; acts.append(sv);
   if (extra) acts.append(extra);
-  wrap.append(fw, list, ask, man, found, msg, acts, priv);
+  sv.hidden = false;
+  wrap.append(man, fw, list, ask, found, msg, acts, priv);
   let chosen = null, t = null, seq = 0, res = [];
-  const pickRes = (h) => { chosen = h; q.value = homeLine(h); list.hidden = true; man.hidden = true; found.hidden = false; found.textContent = "✓ " + mt("found", { line: homeLine(h) }); sv.hidden = false; msg.textContent = ""; sv.focus(); };
+  const pickRes = (h) => { chosen = h; q.value = [h.num, h.street].filter(Boolean).join(" "); iPc.value = h.pc || ""; iCity.value = h.city || ""; iCc.value = h.cc || "FR"; cityBox.textContent = ""; list.hidden = true; found.hidden = false; found.textContent = "✓ " + mt("found", { line: homeLine(h) }); sv.hidden = false; msg.textContent = ""; sv.focus(); };
   const openManual = () => { list.hidden = true; ask.hidden = true; chosen = null; found.hidden = true; man.hidden = false; sv.hidden = false;
     if (q.value && !iStreet.value) { const m = /^\s*(\d+\s*(?:bis|ter)?)\s+(.*)$/i.exec(q.value); if (m) { iNum.value = m[1]; iStreet.value = m[2]; } else iStreet.value = q.value; }
     iNum.focus(); };
@@ -1969,21 +1976,33 @@ function placeForm(onSaved, extra) {
       b.append(el("b", null, [h.num, h.street].filter(Boolean).join(" ") || h.city), el("small", null, [h.pc, h.city].filter(Boolean).join(" ") + (h.area && h.area !== h.city ? " · " + h.area : "")));
       b.onclick = () => pickRes(h); list.append(b); });
     if (note) list.append(el("p", "mp-txt mp-note", note));
-    const mb = el("button", "mp-opt mp-man-b"); mb.type = "button"; mb.textContent = "✎ " + mt("manual"); mb.onclick = openManual; list.append(mb);
     list.hidden = false;
   };
   const run = async () => {
-    const my = ++seq, v = q.value.trim(); chosen = null; found.hidden = true; if (man.hidden) sv.hidden = true;
-    if (v.length < 3) { list.hidden = true; return; }
+    const my = ++seq, v = q.value.trim(); chosen = null; found.hidden = true;
+    if (v.length < 3 || iCc.value !== "FR") { list.hidden = true; return; }
     if (list.hidden || !list.children.length) { list.textContent = ""; list.append(el("p", "mp-txt mp-note", mt("searching"))); list.hidden = false; }
     try {
-      const j = await addrGet("search", { q: v, limit: "5", autocomplete: "1" });
+      const ctx = /\d{5}/.test(v) || norm(v).includes(norm(boxVal(iCity) || "~")) ? "" : " " + [boxVal(iPc), boxVal(iCity)].filter(Boolean).join(" ");
+      const j = await addrGet("search", { q: v + ctx, limit: "5", autocomplete: "1" });
       if (my !== seq) return;
       res = (j.features || []).map(featToHome).filter(h => h.city);
       drawList(res.length ? "" : mt("none"));
     } catch (e) { if (my === seq) { res = []; drawList(mt("frOnly")); } }
   };
   q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(run, 200); });
+  const unpick = () => { chosen = null; found.hidden = true; };
+  iCc.addEventListener("change", () => { unpick(); iCity.value = ""; iPc.value = ""; cityGeo = null; cityBox.textContent = ""; list.hidden = true; iPc.focus(); });
+  let ct = null, pcSeq = 0;
+  iCity.addEventListener("input", () => { unpick(); cityGeo = null; clearTimeout(ct);
+    ct = setTimeout(() => { try { LOC.cityPick(iCity, cityBox, (r) => { iCity.value = r.name; cityGeo = { name: r.name, lat: r.latitude, lon: r.longitude }; if (r.country_code) iCc.value = r.country_code; cityBox.textContent = ""; q.focus(); }, iCc.value, false); } catch (e) {} }, 200); });
+  iPc.addEventListener("input", async () => { unpick(); const v = iPc.value.trim(), my = ++pcSeq; cityBox.textContent = "";
+    if (iCc.value !== "FR" || !/^\d{5}$/.test(v)) return;
+    try { const r = await fetch("https://geo.api.gouv.fr/communes?" + new URLSearchParams({ codePostal: v, fields: "nom,centre" })); const a = await r.json(); if (my !== pcSeq || !a.length) return;
+      const use = (c) => { iCity.value = c.nom; const k = c.centre && c.centre.coordinates; cityGeo = k ? { name: c.nom, lat: k[1], lon: k[0] } : null; cityBox.textContent = ""; };
+      if (a.length === 1) use(a[0]);
+      else { const d = el("div", "sugg"); d.append(el("p", "mp-txt", mt("pcCities"))); a.slice(0, 12).forEach(c => { const b = el("button", null, c.nom); b.type = "button"; b.onclick = () => { use(c); q.focus(); }; d.append(b); }); cityBox.append(d); }
+    } catch (e) {} });
   q.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown" && !list.hidden) { const f = list.querySelector("button"); if (f) { e.preventDefault(); f.focus(); } }
     else if (e.key === "Enter") { e.preventDefault(); const f = list.hidden ? null : list.querySelector("[data-i]"); if (f) f.click(); else { clearTimeout(t); run(); } }
@@ -2010,9 +2029,10 @@ function placeForm(onSaved, extra) {
   sv.onclick = async () => {
     let home = chosen;
     if (!home) {
-      const city = iCity.value.trim(); if (!city) { msg.textContent = mt("needCity"); iCity.focus(); return; }
-      const pc = iPc.value.trim(), cc = iCc.value || "FR";
-      home = { num: iNum.value.trim(), street: iStreet.value.trim(), pc, city, cc, area: cc === "FR" ? cityArea(pc, city) : city, lat: null, lon: null, manual: true };
+      const city = boxVal(iCity).trim(); if (!city) { msg.textContent = mt("needCity"); iCity.focus(); return; }
+      const pc = boxVal(iPc).trim(), cc = iCc.value || "FR", m = /^\s*(\d+\s*(?:bis|ter)?)\s+(.*)$/i.exec(q.value.trim());
+      const g = cityGeo && norm(cityGeo.name) === norm(city) ? cityGeo : null;
+      home = { num: m ? m[1] : "", street: m ? m[2] : q.value.trim(), pc, city, cc, area: cc === "FR" ? cityArea(pc, city) : city, lat: g ? r3(g.lat) : null, lon: g ? r3(g.lon) : null, manual: true };
     }
     sv.disabled = true;
     try { await saveHome(home); onSaved(home); } catch (e) { msg.textContent = mt("err"); } finally { sv.disabled = false; }
@@ -2033,7 +2053,7 @@ function renderHomeAsk() {
   head.append(h, x); card.append(head, el("p", "mp-txt", mt("askS")));
   const done = (home) => { homeSavedMsg = "✓ " + mt("saved", { line: homeLine(home) }); homeSavedUntil = Date.now() + 12000; setTimeout(renderHomeAsk, 12100); renderHomeAsk(); if (st.tab === "place") renderMyPlace(); if (st.tab === "jobs") renderJobsTab(); };
   const g = (typeof LOC !== "undefined" && LOC.place && LOC.place.name && LOC.place.lat != null) ? LOC.place : null;
-  if (g) {
+  if (false) {
     const gr = el("div", "home-guess");
     gr.append(el("span", null, mt("guess", { place: g.name + (g.cc ? ", " + ccName(g.cc) : "") })));
     const yb = el("button", "btn", mt("yes")); yb.type = "button";
@@ -2041,7 +2061,7 @@ function renderHomeAsk() {
     gr.append(yb); card.append(gr);
   }
   const lb = el("button", "btn ghost", mt("later")); lb.type = "button"; lb.onclick = later;
-  card.append(placeForm(done, lb));
+  card.append(placeForm(done, lb, g));
   box.append(card);
 }
 function renderMyPlace() {
@@ -4041,7 +4061,7 @@ const LOC = (() => {
   }
   function setDetected(p) { gps = p && p.lat != null ? { name: p.name, cc: p.cc || "", lat: p.lat, lon: p.lon } : null; loadWx(true).then(paint); }
   function modeChanged() { clocksKey = ""; if ($("hdrClock") && !isSimple()) $("hdrClock").hidden = true; loadWx(true).then(paint); paint(); }
-  return { init, open, setHome, setDetected, modeChanged, date, time, weekday, temp, dist, tz, digitize, digitizeEl, price, onChange: (f) => listeners.push(f), get place() { return L.place; } };
+  return { cityPick, init, open, setHome, setDetected, modeChanged, date, time, weekday, temp, dist, tz, digitize, digitizeEl, price, onChange: (f) => listeners.push(f), get place() { return L.place; } };
 })();
 document.addEventListener("DOMContentLoaded", LOC.init);
 </script>
