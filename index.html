@@ -230,6 +230,7 @@ legend{font-size:.88rem;font-weight:600;margin-bottom:8px;padding:0}
 .other-inp{margin-top:8px;max-width:520px}
 .mp .mp-f{margin-bottom:12px}
 .mp-osm{font-size:.72rem!important;opacity:.7}
+.mp-sv{flex:1;min-width:0}.mp-sv p{margin:0}.mp-svl{font-size:.8rem;color:var(--muted);font-weight:500}.mp-sva{font-weight:600;color:var(--ink)}.mp-svh{font-size:.85rem;color:var(--muted);font-weight:400;margin-top:2px!important}
 .home-i{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-inline-start:6px;border-radius:50%;border:1.5px solid var(--accent);background:none;color:var(--accent);font:700 13px/1 Georgia,serif;font-style:italic;cursor:pointer;vertical-align:middle;padding:0;position:relative}.home-i::after{content:"";position:absolute;inset:-10px}.home-info{margin:8px 0;padding:10px 12px;border-radius:10px;background:var(--accent-soft);color:var(--ink);font-size:.92rem;line-height:1.55}
 .mp-verify{margin:10px 0;padding:12px;border-radius:12px;background:#fff7e0;border:1px solid #f0d58a;max-width:560px}.mp-verify p{margin:0 0 8px;color:#7a5200}.mp-verify .mp-opt{display:block;width:100%;margin:0 0 6px}
 .mp-city .sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mp-city .sugg .mp-txt{width:100%;margin:0}.mp-city .sugg button{border:1px solid var(--line,#ddd);border-radius:10px;background:var(--soft,#f4f4f7);padding:6px 10px;cursor:pointer;font:inherit;color:inherit;text-align:start}.mp-city .sugg button small{display:block;opacity:.7;font-size:.78rem}.mp-city .sugg button:hover{background:var(--accent-soft,#eef)}
@@ -1863,25 +1864,25 @@ const jobsSt = {q:"", cc:null, city:"", items:null, count:null, state:"idle"};
    Address suggestions: the French national address service (adresse.data.gouv.fr / data.geopf.fr), free, no account.
    Only the address is kept (coordinates rounded to about 100 m); the live position used by ➤ is never saved. */
 const MP_TXT = {
-en:{infoA:"How we guessed",info:"We pre-filled the country and city from your clock city, and your device’s time zone and language. Nothing is sent to an outside service, and your IP address is not used. You can change everything.",pcPick:"Choose your postal code:",vNo:"Address not found. Did you mean:",vNone:"We couldn’t find this address. Check it, or save it anyway.",anyway:"Save anyway",onlyPc:"That was a postal code: it’s now on its own line.",needStreet:"Add the street name after the number.",checking:"Checking the address…",nst:"Number and street (optional)",pcCities:"Choose your town:",askT:"Where do you live?",askS:"Used for your clock, weather, jobs and news. Optional, you can change it any time.",guess:"{place} (guessed)",yes:"Yes",later:"Later",close:"Close",
+en:{savedL:"Your saved address",savedOk:"Address saved",savedHint:"You can change it any time in Time and place.",infoA:"How we guessed",info:"We pre-filled the country and city from your clock city, and your device’s time zone and language. Nothing is sent to an outside service, and your IP address is not used. You can change everything.",pcPick:"Choose your postal code:",vNo:"Address not found. Did you mean:",vNone:"We couldn’t find this address. Check it, or save it anyway.",anyway:"Save anyway",onlyPc:"That was a postal code: it’s now on its own line.",needStreet:"Add the street name after the number.",checking:"Checking the address…",nst:"Number and street (optional)",pcCities:"Choose your town:",askT:"Where do you live?",askS:"Used for your clock, weather, jobs and news. Optional, you can change it any time.",guess:"{place} (guessed)",yes:"Yes",later:"Later",close:"Close",
 ph:"Number and street, e.g. 1 rue de la République",geo:"Use my current position",geoT:"Use your current position for your address?",geoS:"APA uses it only to fill in your address. Your exact position is not saved. Your browser will ask for permission.",
 geoUse:"Use my position",geoType:"Type the address instead",geoWait:"Finding your position…",geoNo:"Location permission was refused. You can type your address instead.",geoFail:"Your position could not be matched to an address. Type it instead.",
 manual:"Enter my address manually",num:"Number",street:"Street",pc:"Postal code",city:"City",country:"Country",found:"Found: {line}",save:"Save",saved:"Saved: {line}. You can change it any time in Time and place.",
 priv:"Your address stays private. It's only used for local information near you, never shown to other users.",none:"No address found. Check the spelling, or enter it manually.",frOnly:"Address suggestions work in France for now. Elsewhere, enter it manually.",
 needCity:"Enter at least your city.",searching:"Searching…",mpT:"My place",mpS:"Optional. Your home address makes local information more precise: weather, jobs near you, Vélo'v stations. Never required.",cur:"Saved: {line}",del:"Delete",delOk:"Deleted.",err:"Saving did not work. Try again."},
-fr:{infoA:"Comment nous l’avons deviné",info:"Nous avons pré-rempli le pays et la ville à partir de la ville de votre horloge, du fuseau horaire et de la langue de votre appareil. Rien n’est envoyé à un service extérieur, et votre adresse IP n’est pas utilisée. Vous pouvez tout changer.",pcPick:"Choisissez votre code postal :",vNo:"Adresse introuvable. Vouliez-vous dire :",vNone:"Nous n’avons pas trouvé cette adresse. Vérifiez-la, ou enregistrez-la quand même.",anyway:"Enregistrer quand même",onlyPc:"C’était un code postal : il est maintenant sur sa ligne.",needStreet:"Ajoutez le nom de la rue après le numéro.",checking:"Vérification de l’adresse…",nst:"Numéro et rue (facultatif)",pcCities:"Choisissez votre commune :",askT:"Où habitez-vous ?",askS:"Pour votre horloge, la météo, l’emploi et les actualités. Facultatif, modifiable à tout moment.",guess:"{place} (deviné)",yes:"Oui",later:"Plus tard",close:"Fermer",
+fr:{savedL:"Votre adresse enregistrée",savedOk:"Adresse enregistrée",savedHint:"Modifiable à tout moment dans Heure et lieu.",infoA:"Comment nous l’avons deviné",info:"Nous avons pré-rempli le pays et la ville à partir de la ville de votre horloge, du fuseau horaire et de la langue de votre appareil. Rien n’est envoyé à un service extérieur, et votre adresse IP n’est pas utilisée. Vous pouvez tout changer.",pcPick:"Choisissez votre code postal :",vNo:"Adresse introuvable. Vouliez-vous dire :",vNone:"Nous n’avons pas trouvé cette adresse. Vérifiez-la, ou enregistrez-la quand même.",anyway:"Enregistrer quand même",onlyPc:"C’était un code postal : il est maintenant sur sa ligne.",needStreet:"Ajoutez le nom de la rue après le numéro.",checking:"Vérification de l’adresse…",nst:"Numéro et rue (facultatif)",pcCities:"Choisissez votre commune :",askT:"Où habitez-vous ?",askS:"Pour votre horloge, la météo, l’emploi et les actualités. Facultatif, modifiable à tout moment.",guess:"{place} (deviné)",yes:"Oui",later:"Plus tard",close:"Fermer",
 ph:"Numéro et rue, ex. 1 rue de la République",geo:"Utiliser ma position actuelle",geoT:"Utiliser votre position actuelle pour votre adresse ?",geoS:"APA l’utilise seulement pour remplir votre adresse. Votre position exacte n’est pas enregistrée. Votre navigateur vous demandera l’autorisation.",
 geoUse:"Utiliser ma position",geoType:"Taper plutôt l’adresse",geoWait:"Recherche de votre position…",geoNo:"L’accès à la position a été refusé. Vous pouvez taper votre adresse.",geoFail:"Votre position n’a pas pu être reliée à une adresse. Tapez-la plutôt.",
 manual:"Saisir mon adresse manuellement",num:"Numéro",street:"Rue",pc:"Code postal",city:"Ville",country:"Pays",found:"Trouvé : {line}",save:"Enregistrer",saved:"Enregistré : {line}. Modifiable à tout moment dans Heure et lieu.",
 priv:"Votre adresse reste privée. Elle sert seulement aux informations locales près de chez vous, et n’est jamais montrée aux autres utilisateurs.",none:"Aucune adresse trouvée. Vérifiez l’orthographe ou saisissez-la manuellement.",frOnly:"Les suggestions d’adresse fonctionnent en France pour l’instant. Ailleurs, saisissez-la manuellement.",
 needCity:"Indiquez au moins votre ville.",searching:"Recherche…",mpT:"Mon lieu",mpS:"Facultatif. Votre adresse rend les informations locales plus précises : météo, emplois près de chez vous, stations Vélo’v. Jamais obligatoire.",cur:"Enregistré : {line}",del:"Supprimer",delOk:"Supprimé.",err:"L’enregistrement n’a pas fonctionné. Réessayez."},
-zh:{infoA:"我们如何推测",info:"我们根据您时钟中的城市、设备的时区和语言预先填写了国家和城市。不会发送给任何外部服务，也不会使用您的 IP 地址。您可以随时更改。",pcPick:"请选择您的邮政编码：",vNo:"未找到该地址。您是不是要找：",vNone:"我们找不到这个地址。请检查，或仍然保存。",anyway:"仍然保存",onlyPc:"这是邮政编码：已移到它自己的一行。",needStreet:"请在门牌号后加上街道名称。",checking:"正在核对地址…",nst:"门牌号和街道（可选）",pcCities:"请选择您的城镇：",askT:"您住在哪里？",askS:"用于您的时钟、天气、工作和新闻。可选，随时可以更改。",guess:"{place}（推测）",yes:"是",later:"稍后",close:"关闭",
+zh:{savedL:"您已保存的地址",savedOk:"地址已保存",savedHint:"您可以随时在“时间和地点”中修改。",infoA:"我们如何推测",info:"我们根据您时钟中的城市、设备的时区和语言预先填写了国家和城市。不会发送给任何外部服务，也不会使用您的 IP 地址。您可以随时更改。",pcPick:"请选择您的邮政编码：",vNo:"未找到该地址。您是不是要找：",vNone:"我们找不到这个地址。请检查，或仍然保存。",anyway:"仍然保存",onlyPc:"这是邮政编码：已移到它自己的一行。",needStreet:"请在门牌号后加上街道名称。",checking:"正在核对地址…",nst:"门牌号和街道（可选）",pcCities:"请选择您的城镇：",askT:"您住在哪里？",askS:"用于您的时钟、天气、工作和新闻。可选，随时可以更改。",guess:"{place}（推测）",yes:"是",later:"稍后",close:"关闭",
 ph:"门牌号和街道，例如 1 rue de la République",geo:"使用我当前的位置",geoT:"使用您当前的位置填写地址？",geoS:"APA 仅用它来填写您的地址，不会保存您的精确位置。浏览器会请求您的许可。",
 geoUse:"使用我的位置",geoType:"改为输入地址",geoWait:"正在查找您的位置…",geoNo:"位置权限被拒绝。您可以手动输入地址。",geoFail:"无法将您的位置匹配到地址，请手动输入。",
 manual:"手动输入地址",num:"门牌号",street:"街道",pc:"邮政编码",city:"城市",country:"国家",found:"已找到：{line}",save:"保存",saved:"已保存：{line}。可随时在“时间与地点”中更改。",
 priv:"您的地址保持私密，仅用于您附近的本地信息，绝不会显示给其他用户。",none:"未找到地址。请检查拼写，或手动输入。",frOnly:"目前地址建议仅适用于法国。其他地区请手动输入。",
 needCity:"请至少填写您的城市。",searching:"正在搜索…",mpT:"我的地点",mpS:"可选。填写住址可让本地信息更精确：天气、附近工作、Vélo'v 站点。从不强制。",cur:"已保存：{line}",del:"删除",delOk:"已删除。",err:"保存失败，请重试。"},
-ar:{infoA:"كيف خمّنّا",info:"ملأنا البلد والمدينة مسبقًا من مدينة ساعتك والمنطقة الزمنية ولغة جهازك. لا يُرسل شيء إلى أي خدمة خارجية، ولا يُستخدم عنوان IP الخاص بك. يمكنك تغيير كل شيء.",pcPick:"اختر رمزك البريدي:",vNo:"العنوان غير موجود. هل تقصد:",vNone:"لم نجد هذا العنوان. تحقق منه أو احفظه على أي حال.",anyway:"احفظ على أي حال",onlyPc:"كان هذا رمزًا بريديًا: أصبح الآن في سطره.",needStreet:"أضف اسم الشارع بعد الرقم.",checking:"جارٍ التحقق من العنوان…",nst:"الرقم والشارع (اختياري)",pcCities:"اختر بلدتك:",askT:"أين تسكن؟",askS:"يُستخدم لساعتك والطقس والوظائف والأخبار. اختياري، ويمكنك تغييره في أي وقت.",guess:"{place} (تقديري)",yes:"نعم",later:"لاحقًا",close:"إغلاق",
+ar:{savedL:"عنوانك المحفوظ",savedOk:"تم حفظ العنوان",savedHint:"يمكنك تغييره في أي وقت من «الوقت والمكان».",infoA:"كيف خمّنّا",info:"ملأنا البلد والمدينة مسبقًا من مدينة ساعتك والمنطقة الزمنية ولغة جهازك. لا يُرسل شيء إلى أي خدمة خارجية، ولا يُستخدم عنوان IP الخاص بك. يمكنك تغيير كل شيء.",pcPick:"اختر رمزك البريدي:",vNo:"العنوان غير موجود. هل تقصد:",vNone:"لم نجد هذا العنوان. تحقق منه أو احفظه على أي حال.",anyway:"احفظ على أي حال",onlyPc:"كان هذا رمزًا بريديًا: أصبح الآن في سطره.",needStreet:"أضف اسم الشارع بعد الرقم.",checking:"جارٍ التحقق من العنوان…",nst:"الرقم والشارع (اختياري)",pcCities:"اختر بلدتك:",askT:"أين تسكن؟",askS:"يُستخدم لساعتك والطقس والوظائف والأخبار. اختياري، ويمكنك تغييره في أي وقت.",guess:"{place} (تقديري)",yes:"نعم",later:"لاحقًا",close:"إغلاق",
 ph:"الرقم والشارع، مثال: 1 rue de la République",geo:"استخدام موقعي الحالي",geoT:"استخدام موقعك الحالي لعنوانك؟",geoS:"يستخدمه APA فقط لملء عنوانك، ولا يحفظ موقعك الدقيق. سيطلب متصفحك الإذن.",
 geoUse:"استخدام موقعي",geoType:"كتابة العنوان بدلًا من ذلك",geoWait:"جارٍ تحديد موقعك…",geoNo:"تم رفض إذن الموقع. يمكنك كتابة عنوانك بدلًا من ذلك.",geoFail:"تعذّر ربط موقعك بعنوان. اكتبه بدلًا من ذلك.",
 manual:"إدخال عنواني يدويًا",num:"الرقم",street:"الشارع",pc:"الرمز البريدي",city:"المدينة",country:"البلد",found:"تم العثور على: {line}",save:"حفظ",saved:"تم الحفظ: {line}. يمكنك تغييره في أي وقت من «الوقت والمكان».",
@@ -2120,11 +2121,13 @@ function placeForm(onSaved, extra, guess) {
   };
   return wrap;
 }
+// label on top, the address alone below (no "Saved:" inside the address line)
+function savedBlock(label, line, hint) { const d = el("div", "mp-sv"); d.append(el("p", "mp-svl", "✓ " + label), el("p", "mp-sva", line)); if (hint) d.append(el("p", "mp-svh", hint)); return d; }
 let homeSavedMsg = "", homeSavedUntil = 0;   // the "Saved" line stays a few seconds, even if the page repaints
 function renderHomeAsk() {
   const box = $("homeAsk"); if (!box) return; box.textContent = "";
   const p = st.profile; if (!p) return;
-  if (homeSavedMsg && Date.now() < homeSavedUntil) { const ok = el("p", "okmsg home-done", homeSavedMsg); ok.setAttribute("role", "status"); box.append(ok); return; }
+  if (homeSavedMsg && Date.now() < homeSavedUntil) { const ok = el("div", "okmsg home-done"); ok.append(savedBlock(mt("savedOk"), homeSavedMsg, mt("savedHint"))); ok.setAttribute("role", "status"); box.append(ok); return; }
   if (p.home || p.homeAsked) return;
   const card = el("section", "home-ask"); card.setAttribute("aria-labelledby", "homeAskT");
   const later = async () => { p.homeAsked = true; try { await Store.saveProfile(p); } catch (e) {} renderHomeAsk(); };
@@ -2136,7 +2139,7 @@ function renderHomeAsk() {
   ib.onclick = () => { it.hidden = !it.hidden; ib.setAttribute("aria-expanded", String(!it.hidden)); };
   h.append(" ", ib);
   head.append(h, x); card.append(head, it, el("p", "mp-txt", mt("askS")));
-  const done = (home) => { homeSavedMsg = "✓ " + mt("saved", { line: homeLine(home) }); homeSavedUntil = Date.now() + 12000; setTimeout(renderHomeAsk, 12100); renderHomeAsk(); if (st.tab === "place") renderMyPlace(); if (st.tab === "jobs") renderJobsTab(); };
+  const done = (home) => { homeSavedMsg = homeLine(home); homeSavedUntil = Date.now() + 12000; setTimeout(renderHomeAsk, 12100); renderHomeAsk(); if (st.tab === "place") renderMyPlace(); if (st.tab === "jobs") renderJobsTab(); };
   const g = (typeof LOC !== "undefined" && LOC.place && LOC.place.name && LOC.place.lat != null) ? LOC.place : null;
   if (false) {
     const gr = el("div", "home-guess");
@@ -2153,14 +2156,14 @@ function renderMyPlace() {
   const box = $("myPlace"); if (!box || !st.profile) return; box.textContent = "";
   const p = st.profile;
   box.append(el("h2", null, mt("mpT")), el("p", "sub", mt("mpS")));
-  const ok = el("p", "okmsg mp-ok"); ok.setAttribute("role", "status");
+  const ok = el("div", "okmsg mp-ok"); ok.setAttribute("role", "status");
   if (p.home) {
-    const cur = el("div", "mp-cur"); cur.append(el("span", null, mt("cur", { line: homeLine(p.home) })));
+    const cur = el("div", "mp-cur"); cur.append(savedBlock(mt("savedL"), homeLine(p.home)));
     const d = el("button", "link danger", mt("del")); d.type = "button";
     d.onclick = async () => { p.home = null; p.homeAsked = true; try { await Store.saveProfile(p); } catch (e) {} renderMyPlace(); const o = $("myPlace").querySelector(".mp-ok"); if (o) o.textContent = mt("delOk"); };
     cur.append(d); box.append(cur);
   }
-  box.append(placeForm((home) => { renderMyPlace(); const o = $("myPlace").querySelector(".mp-ok"); if (o) o.textContent = "✓ " + mt("saved", { line: homeLine(home) }); renderHomeAsk(); }), ok);
+  box.append(placeForm((home) => { renderMyPlace(); const o = $("myPlace").querySelector(".mp-ok"); if (o) { o.textContent = ""; o.append(savedBlock(mt("savedOk"), homeLine(home))); } renderHomeAsk(); }), ok);
 }
 /* ---------- Map tab (Carte): search places, businesses and distances from the account ----------
    Free, open sources: OpenStreetMap map (Leaflet, hosted on our own site), the French address service,
