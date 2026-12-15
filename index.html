@@ -2228,7 +2228,8 @@ function fromOsm(e) {
   const tg = e.tags || {}, lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon;
   if (lat == null) return null;
   const addr = [[tg["addr:housenumber"], tg["addr:street"]].filter(Boolean).join(" "), tg["addr:city"]].filter(Boolean).join(", ");
-  return { id: "osm:" + e.type + e.id, type: tg.amenity || tg.shop || tg.leisure || tg.railway || "", name: tg.name || tg.brand || tg.operator || "", addr, lat, lon, hours: tg.opening_hours || "", phone: tg.phone || tg["contact:phone"] || "", site: tg.website || tg["contact:website"] || "" };
+  const net = tg.network || tg.brand || "", op = tg.operator || "";   // bike share: Vélo'v, Vélib', Citi Bike… and its operator
+  return { id: "osm:" + e.type + e.id, type: tg.amenity || tg.shop || tg.leisure || tg.railway || "", net, op, name: tg.name || tg.brand || tg.operator || "", addr, lat, lon, hours: tg.opening_hours || "", phone: tg.phone || tg["contact:phone"] || "", site: tg.website || tg["contact:website"] || "" };
 }
 /* common places in our 4 languages: a typed word (e.g. "Bakery" in France) is also searched in the country's language,
    and each result says what it is in the user's language. [OpenStreetMap type, icon, en, fr, zh, ar] */
@@ -2255,7 +2256,8 @@ async function searchCategory(cat, center) {
   catch (e) { console.warn("Overpass failed, using the place search", e && e.message); }
   // the same search as typing the word (it works): the button's own word in the user's language first, then English words
   const words = [mpt("cat")[cat]].concat(NOM_WORDS[cat] || []);
-  for (const w of words) { const r = await searchText(w, center); if (r.length) return r; await new Promise(ok => setTimeout(ok, 1100)); }
+  const c = MAP_CATS.find(x => x[0] === cat), fits = (r) => r.type && c && c[2].includes('"' + r.type + '"') && distKm(center, r) <= 30;   // never far away, never a name match only
+  for (const w of words) { const r = (await searchText(w, center)).filter(fits); if (r.length) return r; await new Promise(ok => setTimeout(ok, 1100)); }
   return [];
 }
 async function searchCategoryOp(cat, center) {
@@ -2285,7 +2287,7 @@ async function searchText(q, center) {
   }
   if (!j.length) j = await nom(false);
   j.forEach(e => { const a = e.address || {}, x = e.extratags || {};
-    out.push({ id: "nom:" + e.osm_type + e.osm_id, type: e.type || "", name: e.name || (e.display_name || "").split(",")[0], addr: [[a.house_number, a.road].filter(Boolean).join(" "), a.city || a.town || a.village].filter(Boolean).join(", ") || e.display_name, lat: +e.lat, lon: +e.lon, hours: x.opening_hours || "", phone: x.phone || "", site: x.website || "" }); });
+    out.push({ id: "nom:" + e.osm_type + e.osm_id, type: e.type || "", name: e.name || (e.display_name || "").split(",")[0], addr: [[a.house_number, a.road].filter(Boolean).join(" "), a.city || a.town || a.village].filter(Boolean).join(", ") || e.display_name, lat: +e.lat, lon: +e.lon, net: x.network || x.brand || "", op: x.operator || "", hours: x.opening_hours || "", phone: x.phone || "", site: x.website || "" }); });
   return out;
 }
 function pinIcon(label, cls) { return L.divIcon({ className: "", html: `<span class="mp-pin ${cls || ""}"><b>${String(label).replace(/[^0-9]/g, "")}</b></span>`, iconSize: [28, 28], iconAnchor: [14, 28], popupAnchor: [0, -26] }); }
@@ -2300,7 +2302,7 @@ function placeCard(r, i, origin) {
   const k = distKm(origin, r), tm = placeTimes(k);
   const head = el("div", "mp-rh");
   head.append(el("span", "mp-n", String(i + 1)));
-  const tx = el("div", "mp-rt"); const tl = typeLabel(r.type); if (tl) tx.append(el("span", "mp-type", tl));
+  const tx = el("div", "mp-rt"); const tl = r.type === "bicycle_rental" && r.net ? "🚲 " + r.net + (r.op && norm(r.op) !== norm(r.net) ? " · " + r.op : "") : typeLabel(r.type); if (tl) tx.append(el("span", "mp-type", tl));
   tx.append(el("b", null, r.name || r.addr || "—"));
   if (r.addr && r.name) tx.append(el("small", null, r.addr));
   tx.append(el("small", "mp-d", fmtKm(k) + " · 🚶 " + fmtMin(tm.walk) + " " + mpt("walk") + " · 🚲 " + fmtMin(tm.bike) + " " + mpt("bike")));
@@ -2328,6 +2330,15 @@ function focusResult(i) {
   MP.map.setView([r.lat, r.lon], Math.max(MP.map.getZoom(), 16));
   document.querySelectorAll("#mpList .mp-r").forEach(li => { const on = +li.dataset.i === i; li.classList.toggle("on", on); li.querySelector(".mp-more").hidden = !on; });
   const li = document.querySelector(`#mpList .mp-r[data-i="${i}"]`); if (li) li.scrollIntoView({ block: "nearest" });
+}
+// the bike-share button learns the local name (Vélo'v in Lyon, Citi Bike in New York…) from the nearest stations, kept on this device
+const bikeKey = () => "apa_bike_net";
+function bikeName() { try { const m = JSON.parse(localStorage.getItem(bikeKey()) || "{}"), o = mapOrigin(); return m[o.name] || ""; } catch (e) { return ""; } }
+function learnBike(rs) {
+  const o = mapOrigin(), cnt = {}; rs.filter(r => r.type === "bicycle_rental" && r.net && distKm(o, r) <= 5).slice(0, 8).forEach(r => cnt[r.net] = (cnt[r.net] || 0) + 1);
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0]; if (!top) return;
+  try { const m = JSON.parse(localStorage.getItem(bikeKey()) || "{}"); m[o.name] = top[0]; localStorage.setItem(bikeKey(), JSON.stringify(m)); } catch (e) {}
+  const b = document.querySelector('.mp-cat[data-cat="bikes"]'); if (b) b.textContent = "🚲 " + top[0];
 }
 function drawResults(msg) {
   const list = $("mpList"), info = $("mpInfo"); if (!list) return;
@@ -2374,6 +2385,7 @@ async function runSearch(kind, value, center) {
     if (my !== mapSeq) return;
     const o = mapOrigin(); res = res.filter((r, i, a) => a.findIndex(x => x.id === r.id) === i).sort((a, b) => distKm(o, a) - distKm(o, b)).slice(0, 20);
     MP.results = res; drawResults(res.length ? "" : mpt("none"));
+    if (kind === "cat" && value === "bikes") learnBike(res);
   } catch (e) { if (my !== mapSeq) return; console.warn("map search", e); MP.results = []; drawResults(mpt("err"));
     const rb = el("button", "link", "↻ " + mpt("retry")); rb.type = "button"; rb.onclick = () => runSearch(kind, value, center); $("mpInfo").append(" ", rb); }
 }
@@ -2416,7 +2428,7 @@ function renderMapTab() {
   f.append(lab, q, go); f.onsubmit = (e) => { e.preventDefault(); const v = boxVal(q); if (v.length >= 2) runSearch("text", v); };
   const cats = el("div", "chips mp-cats");
   queueMicrotask(() => spellHelp(q, placeVocab, (w) => runSearch("text", w), f));
-  MAP_CATS.forEach(([k, ic]) => { const b = el("button", "mp-cat", ic + " " + mpt("cat")[k]); b.type = "button"; b.dataset.cat = k; b.setAttribute("aria-pressed", "false"); b.onclick = () => runSearch("cat", k); cats.append(b); });
+  MAP_CATS.forEach(([k, ic]) => { const b = el("button", "mp-cat", ic + " " + (k === "bikes" && bikeName() || mpt("cat")[k])); b.type = "button"; b.dataset.cat = k; b.setAttribute("aria-pressed", "false"); b.onclick = () => runSearch("cat", k); cats.append(b); });
   // "Other…": any kind of place, in the user's own words, searched near them
   const ob = el("button", "mp-cat mp-other", ot(0)); ob.type = "button"; ob.setAttribute("aria-expanded", "false");
   const of = document.createElement("form"); of.className = "mp-otherf"; of.hidden = true;
