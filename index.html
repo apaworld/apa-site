@@ -228,6 +228,7 @@ legend{font-size:.88rem;font-weight:600;margin-bottom:8px;padding:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip-other span{border-style:dashed!important;color:var(--accent)}.chip-other input:checked+span{color:var(--accent-ink)}
 .other-inp{margin-top:8px;max-width:520px}
+.mp-verify{margin:10px 0;padding:12px;border-radius:12px;background:#fff7e0;border:1px solid #f0d58a;max-width:560px}.mp-verify p{margin:0 0 8px;color:#7a5200}.mp-verify .mp-opt{display:block;width:100%;margin:0 0 6px}
 .mp-city .sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mp-city .sugg .mp-txt{width:100%;margin:0}.mp-city .sugg button{border:1px solid var(--line,#ddd);border-radius:10px;background:var(--soft,#f4f4f7);padding:6px 10px;cursor:pointer;font:inherit;color:inherit;text-align:start}.mp-city .sugg button small{display:block;opacity:.7;font-size:.78rem}.mp-city .sugg button:hover{background:var(--accent-soft,#eef)}
 .jw-box{margin:-6px 0 18px}
 .jw-add{border:1.5px dashed var(--accent);background:none;color:var(--accent);border-radius:12px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;width:100%;text-align:start}
@@ -1850,25 +1851,25 @@ const jobsSt = {q:"", cc:null, city:"", items:null, count:null, state:"idle"};
    Address suggestions: the French national address service (adresse.data.gouv.fr / data.geopf.fr), free, no account.
    Only the address is kept (coordinates rounded to about 100 m); the live position used by ➤ is never saved. */
 const MP_TXT = {
-en:{nst:"Number and street (optional)",pcCities:"Choose your town:",askT:"Where do you live?",askS:"Used for your clock, weather, jobs and news. Optional, you can change it any time.",guess:"{place} (guessed)",yes:"Yes",later:"Later",close:"Close",
+en:{vNo:"Address not found. Did you mean:",vNone:"We couldn’t find this address. Check it, or save it anyway.",anyway:"Save anyway",onlyPc:"That was a postal code: it’s now on its own line.",needStreet:"Add the street name after the number.",checking:"Checking the address…",nst:"Number and street (optional)",pcCities:"Choose your town:",askT:"Where do you live?",askS:"Used for your clock, weather, jobs and news. Optional, you can change it any time.",guess:"{place} (guessed)",yes:"Yes",later:"Later",close:"Close",
 ph:"Number and street, e.g. 1 rue de la République",geo:"Use my current position",geoT:"Use your current position for your address?",geoS:"APA uses it only to fill in your address. Your exact position is not saved. Your browser will ask for permission.",
 geoUse:"Use my position",geoType:"Type the address instead",geoWait:"Finding your position…",geoNo:"Location permission was refused. You can type your address instead.",geoFail:"Your position could not be matched to an address. Type it instead.",
 manual:"Enter my address manually",num:"Number",street:"Street",pc:"Postal code",city:"City",country:"Country",found:"Found: {line}",save:"Save",saved:"Saved: {line}. You can change it any time in Time and place.",
 priv:"Your address stays private. It's only used for local information near you, never shown to other users.",none:"No address found. Check the spelling, or enter it manually.",frOnly:"Address suggestions work in France for now. Elsewhere, enter it manually.",
 needCity:"Enter at least your city.",searching:"Searching…",mpT:"My place",mpS:"Optional. Your home address makes local information more precise: weather, jobs near you, Vélo'v stations. Never required.",cur:"Saved: {line}",del:"Delete",delOk:"Deleted.",err:"Saving did not work. Try again."},
-fr:{nst:"Numéro et rue (facultatif)",pcCities:"Choisissez votre commune :",askT:"Où habitez-vous ?",askS:"Pour votre horloge, la météo, l’emploi et les actualités. Facultatif, modifiable à tout moment.",guess:"{place} (deviné)",yes:"Oui",later:"Plus tard",close:"Fermer",
+fr:{vNo:"Adresse introuvable. Vouliez-vous dire :",vNone:"Nous n’avons pas trouvé cette adresse. Vérifiez-la, ou enregistrez-la quand même.",anyway:"Enregistrer quand même",onlyPc:"C’était un code postal : il est maintenant sur sa ligne.",needStreet:"Ajoutez le nom de la rue après le numéro.",checking:"Vérification de l’adresse…",nst:"Numéro et rue (facultatif)",pcCities:"Choisissez votre commune :",askT:"Où habitez-vous ?",askS:"Pour votre horloge, la météo, l’emploi et les actualités. Facultatif, modifiable à tout moment.",guess:"{place} (deviné)",yes:"Oui",later:"Plus tard",close:"Fermer",
 ph:"Numéro et rue, ex. 1 rue de la République",geo:"Utiliser ma position actuelle",geoT:"Utiliser votre position actuelle pour votre adresse ?",geoS:"APA l’utilise seulement pour remplir votre adresse. Votre position exacte n’est pas enregistrée. Votre navigateur vous demandera l’autorisation.",
 geoUse:"Utiliser ma position",geoType:"Taper plutôt l’adresse",geoWait:"Recherche de votre position…",geoNo:"L’accès à la position a été refusé. Vous pouvez taper votre adresse.",geoFail:"Votre position n’a pas pu être reliée à une adresse. Tapez-la plutôt.",
 manual:"Saisir mon adresse manuellement",num:"Numéro",street:"Rue",pc:"Code postal",city:"Ville",country:"Pays",found:"Trouvé : {line}",save:"Enregistrer",saved:"Enregistré : {line}. Modifiable à tout moment dans Heure et lieu.",
 priv:"Votre adresse reste privée. Elle sert seulement aux informations locales près de chez vous, et n’est jamais montrée aux autres utilisateurs.",none:"Aucune adresse trouvée. Vérifiez l’orthographe ou saisissez-la manuellement.",frOnly:"Les suggestions d’adresse fonctionnent en France pour l’instant. Ailleurs, saisissez-la manuellement.",
 needCity:"Indiquez au moins votre ville.",searching:"Recherche…",mpT:"Mon lieu",mpS:"Facultatif. Votre adresse rend les informations locales plus précises : météo, emplois près de chez vous, stations Vélo’v. Jamais obligatoire.",cur:"Enregistré : {line}",del:"Supprimer",delOk:"Supprimé.",err:"L’enregistrement n’a pas fonctionné. Réessayez."},
-zh:{nst:"门牌号和街道（可选）",pcCities:"请选择您的城镇：",askT:"您住在哪里？",askS:"用于您的时钟、天气、工作和新闻。可选，随时可以更改。",guess:"{place}（推测）",yes:"是",later:"稍后",close:"关闭",
+zh:{vNo:"未找到该地址。您是不是要找：",vNone:"我们找不到这个地址。请检查，或仍然保存。",anyway:"仍然保存",onlyPc:"这是邮政编码：已移到它自己的一行。",needStreet:"请在门牌号后加上街道名称。",checking:"正在核对地址…",nst:"门牌号和街道（可选）",pcCities:"请选择您的城镇：",askT:"您住在哪里？",askS:"用于您的时钟、天气、工作和新闻。可选，随时可以更改。",guess:"{place}（推测）",yes:"是",later:"稍后",close:"关闭",
 ph:"门牌号和街道，例如 1 rue de la République",geo:"使用我当前的位置",geoT:"使用您当前的位置填写地址？",geoS:"APA 仅用它来填写您的地址，不会保存您的精确位置。浏览器会请求您的许可。",
 geoUse:"使用我的位置",geoType:"改为输入地址",geoWait:"正在查找您的位置…",geoNo:"位置权限被拒绝。您可以手动输入地址。",geoFail:"无法将您的位置匹配到地址，请手动输入。",
 manual:"手动输入地址",num:"门牌号",street:"街道",pc:"邮政编码",city:"城市",country:"国家",found:"已找到：{line}",save:"保存",saved:"已保存：{line}。可随时在“时间与地点”中更改。",
 priv:"您的地址保持私密，仅用于您附近的本地信息，绝不会显示给其他用户。",none:"未找到地址。请检查拼写，或手动输入。",frOnly:"目前地址建议仅适用于法国。其他地区请手动输入。",
 needCity:"请至少填写您的城市。",searching:"正在搜索…",mpT:"我的地点",mpS:"可选。填写住址可让本地信息更精确：天气、附近工作、Vélo'v 站点。从不强制。",cur:"已保存：{line}",del:"删除",delOk:"已删除。",err:"保存失败，请重试。"},
-ar:{nst:"الرقم والشارع (اختياري)",pcCities:"اختر بلدتك:",askT:"أين تسكن؟",askS:"يُستخدم لساعتك والطقس والوظائف والأخبار. اختياري، ويمكنك تغييره في أي وقت.",guess:"{place} (تقديري)",yes:"نعم",later:"لاحقًا",close:"إغلاق",
+ar:{vNo:"العنوان غير موجود. هل تقصد:",vNone:"لم نجد هذا العنوان. تحقق منه أو احفظه على أي حال.",anyway:"احفظ على أي حال",onlyPc:"كان هذا رمزًا بريديًا: أصبح الآن في سطره.",needStreet:"أضف اسم الشارع بعد الرقم.",checking:"جارٍ التحقق من العنوان…",nst:"الرقم والشارع (اختياري)",pcCities:"اختر بلدتك:",askT:"أين تسكن؟",askS:"يُستخدم لساعتك والطقس والوظائف والأخبار. اختياري، ويمكنك تغييره في أي وقت.",guess:"{place} (تقديري)",yes:"نعم",later:"لاحقًا",close:"إغلاق",
 ph:"الرقم والشارع، مثال: 1 rue de la République",geo:"استخدام موقعي الحالي",geoT:"استخدام موقعك الحالي لعنوانك؟",geoS:"يستخدمه APA فقط لملء عنوانك، ولا يحفظ موقعك الدقيق. سيطلب متصفحك الإذن.",
 geoUse:"استخدام موقعي",geoType:"كتابة العنوان بدلًا من ذلك",geoWait:"جارٍ تحديد موقعك…",geoNo:"تم رفض إذن الموقع. يمكنك كتابة عنوانك بدلًا من ذلك.",geoFail:"تعذّر ربط موقعك بعنوان. اكتبه بدلًا من ذلك.",
 manual:"إدخال عنواني يدويًا",num:"الرقم",street:"الشارع",pc:"الرمز البريدي",city:"المدينة",country:"البلد",found:"تم العثور على: {line}",save:"حفظ",saved:"تم الحفظ: {line}. يمكنك تغييره في أي وقت من «الوقت والمكان».",
@@ -2026,16 +2027,55 @@ function placeForm(onSaved, extra, guess) {
     }, (err) => { useB.disabled = false; msg.textContent = err && err.code === 1 ? mt("geoNo") : mt("geoFail"); },
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
   };
+  const vbox = el("div", "mp-verify"); vbox.hidden = true; vbox.setAttribute("role", "status");
+  acts.before(vbox);
+  const same = (a, b) => norm(a || "").replace(/[^a-z0-9]/g, "") === norm(b || "").replace(/[^a-z0-9]/g, "");
+  // check the typed address before saving: France → national address database; elsewhere → OpenStreetMap
+  const verify = async (home) => {
+    const line = [home.num, home.street].filter(Boolean).join(" ");
+    if (home.cc === "FR") {
+      const j = await addrGet("search", { q: [line, home.pc, home.city].filter(Boolean).join(" "), limit: "3" });
+      const fs = (j.features || []).filter(f => /housenumber|street|locality/.test(f.properties.type));
+      const hs = fs.map(featToHome).filter(h => h.city);
+      const top = fs[0];
+      if (top && top.properties.score >= 0.75 && same(hs[0].city, home.city) && (!home.pc || hs[0].pc === home.pc) && (!home.num || hs[0].num === home.num)) return { ok: hs[0] };
+      return { alts: hs };
+    }
+    const prm = new URLSearchParams({ street: line, city: home.city, country: home.cc, format: "jsonv2", addressdetails: "1", limit: "3", "accept-language": lang });
+    if (home.pc) prm.set("postalcode", home.pc);
+    const r = await fetch("https://nominatim.openstreetmap.org/search?" + prm); const a = await r.json();
+    const hs = a.filter(x => x.address && x.address.road).map(x => { const d = x.address;
+      return { num: d.house_number || "", street: d.road, pc: d.postcode || home.pc || "", city: d.city || d.town || d.village || d.municipality || home.city, cc: home.cc, area: d.suburb || d.city_district || d.city || d.town || home.city, lat: r3(+x.lat), lon: r3(+x.lon) }; });
+    if (hs[0] && norm(hs[0].street).includes(norm(home.street).split(" ").pop() || "~") && (!home.num || hs[0].num === home.num)) return { ok: hs[0] };
+    return { alts: hs };
+  };
+  const doSave = async (home) => { sv.disabled = true; vbox.hidden = true;
+    try { await saveHome(home); onSaved(home); } catch (e) { msg.textContent = mt("err"); } finally { sv.disabled = false; } };
   sv.onclick = async () => {
-    let home = chosen;
+    let home = chosen; msg.textContent = ""; vbox.hidden = true;
+    const qv = q.value.trim();
+    if (!home && /^\d{4,6}$/.test(qv) && (iCc.value !== "FR" || /^\d{5}$/.test(qv))) {   // a postal code typed in the street box
+      q.value = ""; iPc.value = qv; iPc.dispatchEvent(new Event("input", { bubbles: true })); msg.textContent = mt("onlyPc"); iPc.focus(); return; }
+    if (!home && /^\d+\s*(bis|ter)?$/i.test(qv)) { msg.textContent = mt("needStreet"); q.focus(); return; }
     if (!home) {
       const city = boxVal(iCity).trim(); if (!city) { msg.textContent = mt("needCity"); iCity.focus(); return; }
       const pc = boxVal(iPc).trim(), cc = iCc.value || "FR", m = /^\s*(\d+\s*(?:bis|ter)?)\s+(.*)$/i.exec(q.value.trim());
       const g = cityGeo && norm(cityGeo.name) === norm(city) ? cityGeo : null;
       home = { num: m ? m[1] : "", street: m ? m[2] : q.value.trim(), pc, city, cc, area: cc === "FR" ? cityArea(pc, city) : city, lat: g ? r3(g.lat) : null, lon: g ? r3(g.lon) : null, manual: true };
     }
-    sv.disabled = true;
-    try { await saveHome(home); onSaved(home); } catch (e) { msg.textContent = mt("err"); } finally { sv.disabled = false; }
+    if (home.manual && home.street) {
+      sv.disabled = true; msg.textContent = mt("checking"); let v = null;
+      try { v = await verify(home); } catch (e) { v = null; }   // service down → save as typed
+      sv.disabled = false; msg.textContent = "";
+      if (v && v.ok) { home = v.ok; }
+      else if (v) {
+        vbox.textContent = ""; vbox.append(el("p", null, v.alts.length ? mt("vNo") : mt("vNone")));
+        v.alts.forEach(h => { const b = el("button", "mp-opt", homeLine(h)); b.type = "button"; b.onclick = () => { pickRes(h); doSave(h); }; vbox.append(b); });
+        const an = el("button", "link", mt("anyway")); an.type = "button"; an.onclick = () => doSave(home); vbox.append(an);
+        vbox.hidden = false; return;
+      }
+    }
+    await doSave(home);
   };
   return wrap;
 }
