@@ -1333,11 +1333,12 @@ function jobQuery(jwp, cc) {
 function jwState() { st.jobWish = st.jobWish || { open: false, q: "", near: true, km: 20, country: false, abroad: [] }; return st.jobWish; }
 function renderJobWish(box) {
   const w = jwState(), seeking = readGroup("sit_employment", false) === "seeking" || st.sit.employment === "seeking";
-  if (seeking) w.open = true;
+  if (seeking && !w.open) { w.open = true; w.auto = true; }   // opened by « En recherche d’emploi »
+  if (!seeking && w.auto) { w.open = false; w.auto = false; }   // another choice → close it again (what was typed is kept for « + »)
   box.textContent = "";
   if (!w.open) {
     const b = el("button", "jw-add"); b.type = "button"; b.append(document.createTextNode("+ " + jw("add") + " "), el("small", null, jw("opt")));
-    b.onclick = () => { w.open = true; renderJobWish(box); box.querySelector("input")?.focus(); };
+    b.onclick = () => { w.open = true; w.auto = false; renderJobWish(box); box.querySelector("input")?.focus(); };
     box.append(b); return;
   }
   const card = el("div", "jw");
@@ -1432,7 +1433,7 @@ function loadChoices(p){
   $("sitGroups").textContent=""; renderChoiceGroups();
 }
 $("goalGroups").addEventListener("change", ()=>setErr("goalErr"));
-$("sitGroups").addEventListener("change", e=>{ if(e.target.name==="sit_employment"){ st.sit.employment=e.target.value; const jb=$("jobWish"); if(jb && e.target.value==="seeking" && !jwState().open) renderJobWish(jb); } });
+$("sitGroups").addEventListener("change", e=>{ if(e.target.name==="sit_employment"){ st.sit.employment=e.target.value; const jb=$("jobWish"); if(jb) renderJobWish(jb); } });
 $("f3").addEventListener("submit", e=>{ e.preventDefault(); captureChoices(); st.challenge=$("challenge").value.trim(); go(4); });
 $("back4").onclick = ()=>{ captureChoices(); st.dream=$("dream").value.trim(); go(3); };
 $("cancelEdit").onclick = ()=>{ st.editing=false; openCabinet("profile"); };
