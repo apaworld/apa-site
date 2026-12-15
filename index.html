@@ -1345,7 +1345,9 @@ function renderJobWish(box) {
   box.textContent = "";
   if (!w.open) {
     const b = el("button", "jw-add"); b.type = "button"; b.append(document.createTextNode("+ " + jw("add") + " "), el("small", null, jw("opt")));
-    b.onclick = () => { w.open = true; w.auto = false; renderJobWish(box); box.querySelector("input")?.focus(); };
+    b.onclick = () => {   // "+ I'm looking for a job" also selects « En recherche d'emploi » (both stay in step)
+      const r = document.querySelector('input[name="sit_employment"][value="seeking"]');
+      if (r) { r.checked = true; st.sit.employment = "seeking"; } w.open = true; w.auto = true; renderJobWish(box); box.querySelector("input")?.focus(); };
     box.append(b); return;
   }
   const card = el("div", "jw");
@@ -1435,7 +1437,7 @@ function renderChoiceGroups(){
 }
 function loadChoices(p){
   st.sit = JSON.parse(JSON.stringify(p.situation||{})); st.goals=[...(p.goals||[])]; st.horizon=p.horizon||null; st.otherText={...(p.otherText||{})};
-  st.jobWish = p.jobWish ? Object.assign({open:true}, JSON.parse(JSON.stringify(p.jobWish))) : null;
+  st.jobWish = p.jobWish ? Object.assign({open:true, auto:(p.sit||{}).employment==="seeking"}, JSON.parse(JSON.stringify(p.jobWish))) : null;   // edit works like sign-up
   $("challenge").value=p.challenge||""; $("dream").value=p.dream||"";
   $("sitGroups").textContent=""; renderChoiceGroups();
 }
