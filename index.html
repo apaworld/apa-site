@@ -2645,7 +2645,7 @@ async function searchJobs(){
   if(jobsF.salMin) u+=`&per_page=50`;   // more offers to choose from when filtering by salary
   // Second source: Jooble (same search on Cloudflare). Location = the city, else the country's name.
   let jw=jobsSt.city; if(!jw){ try{ jw=countryName(jobsSt.cc==="gb"?"GB":jobsSt.cc.toUpperCase(),"en"); }catch(e){ jw=""; } }
-  let u2=`${JOBS_API.replace("jobs-adzuna","jobs-jooble")}?q=${encodeURIComponent(jobsSt.q)}`;
+  let u2=`${JOBS_API.replace("jobs-adzuna","jobs-jooble")}?q=${encodeURIComponent(jobsSt.q)}&country=${encodeURIComponent(jobsSt.cc)}`;
   if(jw) u2+=`&where=${encodeURIComponent(jw)}`; if(jobsSt.city) u2+=`&distance=${encodeURIComponent(jobsF.dist)}`;
   const get=async(x)=>{ try{ const r=await fetch(x,{credentials:"omit"}); const d=await r.json(); return d && d.ok ? d : null; }catch(e){ return null; } };
   const [a,b]=await Promise.all([get(u), get(u2)]);
