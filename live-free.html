@@ -244,6 +244,7 @@ footer{color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);paddi
 <dialog id="betaDlg" aria-labelledby="betaT"><div class="bd"><h2 id="betaT"></h2><p class="bv" id="betaV"></p><p id="betaP1"></p><p id="betaP2"></p><p id="betaP3"></p><h2 id="betaNewT" style="font-size:1rem;margin-top:6px"></h2><ul id="betaNotes"></ul><button type="button" class="bc" id="betaClose"></button></div></dialog>
   <h1>Live dashboard</h1>
   <p class="lead">Follow live information for the places that matter to you. Add a postal code, move the cards, close the ones you don't need and bring them back from Customize.</p>
+  <p class="msg" id="frOnly" hidden>The live dashboard covers France for now. Lyon 2e is shown as an example. Other countries are coming later.</p>
 
   <div class="places" aria-label="Your places">
     <ul class="tabs" id="tabs"></ul>
@@ -1690,6 +1691,7 @@ function addPlace(t, name, keepActive) {   // keepActive: saving a checked place
   tempCompare = false; save(); closeAdd(); renderAll();
 }
 /* the user's saved place (My place, in their APA account on this browser), shown in light grey in postal-code boxes: typing replaces it, an empty box means "use it" */
+function profileOutsideFrance() { try { const uid = localStorage.getItem("apa_session"); const p = uid && (JSON.parse(localStorage.getItem("apa_profiles") || "{}")[uid]); if (!p) return false; const c = String((p.home && p.home.cc) || p.country || "").toUpperCase(); return !!c && c !== "FR"; } catch { return false; } }
 function savedHome() { try { const uid = localStorage.getItem("apa_session"); const p = uid && (JSON.parse(localStorage.getItem("apa_profiles") || "{}")[uid]); return p && p.home && p.home.cc === "FR" && /^\d{5}$/.test(p.home.pc || "") ? p.home : null; } catch { return null; } }
 function greyBox(input, value, plain) { input.placeholder = value || plain; input.dataset.def = value || ""; }
 const boxVal = (input) => (input.value.trim() || input.dataset.def || "").trim();
@@ -1935,6 +1937,7 @@ if (window.Sortable) {
 
 function renderAll() { renderTabs(); renderCards(); if (!window.Sortable) document.querySelectorAll(".drag").forEach(b => b.hidden = true); }
 async function start() {
+  if (!savedHome() && profileOutsideFrance()) $("frOnly").hidden = false;   // e.g. a USA profile: say why French places are shown
   if (!S.places.length) {
     const h = savedHome(), pc = h ? h.pc : "69002";   // the user's own place first, otherwise Lyon 2e as an example
     renderTabs(); $("grid").innerHTML = `<p class="msg">Loading ${h ? esc(h.area || h.city || pc) : "Lyon 2e as a first example"}…</p>`;
