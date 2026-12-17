@@ -1870,10 +1870,10 @@ $("ciGroup").addEventListener("change", async e=>{
    Live offers from the APA job search on Cloudflare (Adzuna). Nothing typed here is stored. */
 const JOBS_API = "https://demo.apaworld.org/api/jobs-adzuna";
 // Language of the job offers in each country: searches are translated into it (Cloudflare Workers AI).
-const CC_LANG = { fr:"fr", gb:"en", us:"en", ca:"en", au:"en", nz:"en", in:"en", sg:"en", za:"en", de:"de", at:"de", ch:"de", es:"es", mx:"es", it:"it", be:"fr", nl:"nl", pl:"pl", br:"pt" };
+const CC_LANG = { ae:"en", sa:"en", jp:"ja", kr:"ko", fr:"fr", gb:"en", us:"en", ca:"en", au:"en", nz:"en", in:"en", sg:"en", za:"en", de:"de", at:"de", ch:"de", es:"es", mx:"es", it:"it", be:"fr", nl:"nl", pl:"pl", br:"pt" };
 const TR_API = "https://demo.apaworld.org/api/translate";
 // Salary also shown in € for non-euro countries (rates: European Central Bank, via /api/rates).
-const CC_CUR = { gb:"GBP", us:"USD", ca:"CAD", au:"AUD", nz:"NZD", in:"INR", sg:"SGD", za:"ZAR", ch:"CHF", pl:"PLN", br:"BRL", mx:"MXN" };
+const CC_CUR = { ae:"AED", sa:"SAR", jp:"JPY", kr:"KRW", gb:"GBP", us:"USD", ca:"CAD", au:"AUD", nz:"NZD", in:"INR", sg:"SGD", za:"ZAR", ch:"CHF", pl:"PLN", br:"BRL", mx:"MXN" };
 let fxRates = null;
 async function loadRates(){ if(fxRates) return fxRates; try{ const r=await fetch(JOBS_API.replace("jobs-adzuna","rates"),{credentials:"omit"}); const d=await r.json(); if(d && d.ok) fxRates=d.rates; }catch(e){} return fxRates; }
 function salaryNums(ex){   // [min,max] from Adzuna numbers, or read from text like "$40 - $125 per hour", "$60K"
