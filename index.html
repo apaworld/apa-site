@@ -2607,7 +2607,7 @@ function renderJobsLocal(box){
   form.append(fld("jobsQ",t("jobsWhat"),q), lh, row, jobsFilterPanel(), btn, msg); showLh();
   spellHelp(q, jobVocab, (w)=>{ jobsSt.q=w; });
   q.oninput=()=>{ jobsSt.q=q.value; }; cc.onchange=()=>{ jobsSt.cc=cc.value; showLh(); }; city.oninput=()=>{ jobsSt.city=boxVal(city); };
-  form.onsubmit = (e)=>{ e.preventDefault(); jobsSt.q=q.value.trim(); jobsSt.cc=cc.value; jobsSt.city=boxVal(city);
+  form.onsubmit = (e)=>{ e.preventDefault(); jobsSt.forceQ=""; jobsSt.q=q.value.trim(); jobsSt.cc=cc.value; jobsSt.city=boxVal(city);
     if(!jobsSt.q){ msg.textContent=t("jobsNeedQ"); q.focus(); return; }
     const fix=spellFix(jobsSt.q, jobVocab()); if(fix){ jobsSt.fixNote=spt(1,{w:"« "+fix+" »",t:"« "+jobsSt.q+" »"}); jobsSt.q=fix; q.value=fix; const sl=q.parentNode.querySelector(".sp-line"); if(sl) sl.hidden=true; } else jobsSt.fixNote="";   // "cusinier" → "Cuisinier"
     searchJobs(); };
@@ -2660,7 +2660,9 @@ async function searchJobs(){
   jobsSt.state="loading"; drawJobs();
   // Translate the keywords into the country's language (French user searching in the USA → English).
   let sq=jobsSt.q; const cl=CC_LANG[jobsSt.cc];
-  if(cl){ try{ const r=await fetch(`${TR_API}?text=${encodeURIComponent(sq)}&from=${lang}&to=${cl}&country=${jobsSt.cc}`,{credentials:"omit"}); const d=await r.json();
+  if(jobsSt.forceQ){ sq=jobsSt.forceQ; jobsSt.trNote=t("jobsTrNote",{l:langName(cl),w:"« "+sq+" »",t:"« "+jobsSt.q+" »"}); }   // user clicked one of the suggested titles
+  else if(cl){ jobsSt.alts=[]; try{ const r=await fetch(`${TR_API}?text=${encodeURIComponent(sq)}&from=${lang}&to=${cl}&country=${jobsSt.cc}`,{credentials:"omit"}); const d=await r.json();
+    if(d && d.ok && Array.isArray(d.alts) && d.alts.length>1) jobsSt.alts=d.alts.slice(0,3);
     if(d && d.ok && d.text && d.text.toLowerCase()!==sq.toLowerCase()){ jobsSt.trNote=t("jobsTrNote",{l:langName(cl),w:"« "+d.text+" »",t:"« "+sq+" »"}); sq=d.text; } else jobsSt.trNote=""; }catch(e){ jobsSt.trNote=""; } }
   else jobsSt.trNote="";
   let u=`${JOBS_API}?q=${encodeURIComponent(sq)}&country=${encodeURIComponent(jobsSt.cc)}`;
@@ -2693,7 +2695,10 @@ function drawJobs(){
   const res=$("jobsRes"); if(!res) return; res.textContent="";
   const msg=$("jobsMsg"); if(msg) msg.textContent="";
   if(jobsSt.fixNote && jobsSt.state!=="idle") res.appendChild(el("p","hint sp-fixed","✎ "+jobsSt.fixNote));
-  if(jobsSt.trNote && jobsSt.state!=="idle" && jobsSt.state!=="loading") res.appendChild(el("p","hint sp-fixed","🌐 "+jobsSt.trNote));
+  if(jobsSt.trNote && jobsSt.state!=="idle" && jobsSt.state!=="loading"){ res.appendChild(el("p","hint sp-fixed","🌐 "+jobsSt.trNote));
+    if(jobsSt.alts && jobsSt.alts.length>1){ const row=el("div","chips jw-row"); const cur=(jobsSt.forceQ||jobsSt.alts[0]).toLowerCase();   // 3 suggested titles: click to search that one
+      jobsSt.alts.forEach(a=>{ const b=el("button","jw-s"+(a.toLowerCase()===cur?" jw-cc":""),a); b.type="button"; b.onclick=()=>{ jobsSt.forceQ=a; searchJobs(); }; row.appendChild(b); });
+      res.appendChild(row); } }
   if(jobsSt.state==="loading"){ res.appendChild(el("p","note",t("jobsLoading"))); return; }
   if(jobsSt.state==="error"){ res.appendChild(el("p","note",t("jobsErr"))); return; }
   if(jobsSt.state!=="done") return;
