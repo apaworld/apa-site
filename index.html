@@ -1942,6 +1942,21 @@ async function addrGet(kind, params) {
     addrCache.set(key, j); return j;
   } catch (e) { throw new Error("address service"); }
 }
+/* Postal code → communes, fast: two national services asked at the same time (first answer wins),
+   4-second limit, answers kept in memory. Result: [{nom, centre:{coordinates:[lon,lat]}}] */
+const pcCache = new Map();
+async function pcCommunes(v){
+  if (pcCache.has(v)) return pcCache.get(v);
+  const ctl = [new AbortController(), new AbortController()]; const stop = setTimeout(() => ctl.forEach(c => c.abort()), 4000);
+  const a = fetch("https://geo.api.gouv.fr/communes?" + new URLSearchParams({ codePostal: v, fields: "nom,centre" }), { signal: ctl[0].signal })
+    .then(r => r.ok ? r.json() : Promise.reject()).then(x => Array.isArray(x) && x.length ? x : Promise.reject());
+  const b = fetch(ADDR.search[0] + "?" + new URLSearchParams({ q: v, type: "municipality", limit: "20" }), { signal: ctl[1].signal })
+    .then(r => r.ok ? r.json() : Promise.reject()).then(j => { const seen = new Set(), out = [];
+      (j.features || []).forEach(f => { const p = f.properties || {}; if (p.postcode !== v || seen.has(p.city)) return; seen.add(p.city); out.push({ nom: p.city || p.name, centre: f.geometry }); });
+      return out.length ? out : Promise.reject(); });
+  try { const res = await Promise.any([a, b]); ctl.forEach(c => { try { c.abort(); } catch (e) {} }); pcCache.set(v, res); return res; }
+  catch (e) { return []; } finally { clearTimeout(stop); }
+}
 function cityArea(pc, city) {   // Lyon 2e, Paris 11e, Marseille 4e: worked out from the postal code
   const ord = (n) => n === 1 ? "1er" : n + "e"; let m;
   if (city === "Lyon" && (m = /^6900([1-9])$/.exec(pc))) return "Lyon " + ord(+m[1]);
@@ -2073,7 +2088,8 @@ function placeForm(onSaved, extra, guess) {
     } catch (e) {} };
   iPc.addEventListener("input", async () => { unpick(); const v = iPc.value.trim(), my = ++pcSeq; pcBox.textContent = "";
     if (iCc.value !== "FR" || !/^\d{5}$/.test(v)) return;
-    try { const r = await fetch("https://geo.api.gouv.fr/communes?" + new URLSearchParams({ codePostal: v, fields: "nom,centre" })); const a = await r.json(); if (my !== pcSeq || !a.length) return;
+    pcBox.append(el("p", "mp-txt", "…"));   // searching: shown at once
+    try { const a = await pcCommunes(v); if (my !== pcSeq) return; pcBox.textContent = ""; if (!a.length) return;
       const use = (c) => { iCity.value = c.nom; const k = c.centre && c.centre.coordinates; cityGeo = k ? { name: c.nom, lat: k[1], lon: k[0] } : null; cityBox.textContent = ""; };
       if (a.length === 1) use(a[0]);
       else { const d = el("div", "sugg"); d.append(el("p", "mp-txt", mt("pcCities"))); a.slice(0, 12).forEach(c => { const b = el("button", null, c.nom); b.type = "button"; b.onclick = () => { use(c); pcBox.textContent = ""; }; d.append(b); }); pcBox.append(d); }
