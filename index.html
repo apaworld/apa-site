@@ -2660,7 +2660,7 @@ async function searchJobs(){
   jobsSt.state="loading"; drawJobs();
   // Translate the keywords into the country's language (French user searching in the USA → English).
   let sq=jobsSt.q; const cl=CC_LANG[jobsSt.cc];
-  if(cl && cl!==lang){ try{ const r=await fetch(`${TR_API}?text=${encodeURIComponent(sq)}&from=${lang}&to=${cl}`,{credentials:"omit"}); const d=await r.json();
+  if(cl){ try{ const r=await fetch(`${TR_API}?text=${encodeURIComponent(sq)}&from=${lang}&to=${cl}&country=${jobsSt.cc}`,{credentials:"omit"}); const d=await r.json();
     if(d && d.ok && d.text && d.text.toLowerCase()!==sq.toLowerCase()){ jobsSt.trNote=t("jobsTrNote",{l:langName(cl),w:"« "+d.text+" »",t:"« "+sq+" »"}); sq=d.text; } else jobsSt.trNote=""; }catch(e){ jobsSt.trNote=""; } }
   else jobsSt.trNote="";
   let u=`${JOBS_API}?q=${encodeURIComponent(sq)}&country=${encodeURIComponent(jobsSt.cc)}`;
