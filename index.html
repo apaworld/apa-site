@@ -242,7 +242,7 @@ legend{font-size:.88rem;font-weight:600;margin-bottom:8px;padding:0}
 .jw-sugg{margin:8px 0 0}.jw-s,.jw-cc{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
 .jw-s:hover,.jw-cc:hover{border-color:var(--accent)}.jw-cc{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
 .jw-where{margin:14px 0 6px}.jw-where small{color:var(--muted);font-weight:500}
-.ji-card{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}.ji-card>h3{margin:0 0 4px}
+.ji-lay{display:inline-flex;gap:6px;align-items:center;margin:4px 0 8px;color:var(--muted)}.ji-lay select{font:inherit;border:1px solid var(--line);border-radius:10px;padding:4px 8px;background:var(--paper);color:var(--ink)}.ji-grid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(300px,1fr);gap:12px;overflow-x:auto;padding-bottom:6px;align-items:start}@media(max-width:700px){.ji-grid{grid-auto-flow:row;grid-auto-columns:auto}}.ji-card{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0;min-width:0}.ji-card .jobs-item{padding:12px}.ji-card .jobs-t{font-size:1rem}.ji-card>h3{margin:0 0 4px}
 .jw-row{align-items:center;margin-bottom:8px}
 .jw-km{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--paper);color:var(--ink);font:inherit;font-size:.9rem}
 .chip{position:relative}
@@ -2747,12 +2747,21 @@ function drawIntl(){
   if(jiSt.state!=="done" || !jiSt.res) return;
   if(jiSt.res.every(r=>r.failed)){ res.appendChild(el("p","note",t("jobsErr"))); return; }
   res.appendChild(el("p","hint",t("jiSort")));
-  jiSt.res.forEach(r=>{
+  // Display: columns (one per country, side by side) · list (one under the other) · tabs (one country at a time)
+  let lay="cols"; try{ lay=localStorage.getItem("apa_ji_layout")||"cols"; }catch(e){}
+  const lw=el("label","ji-lay"); lw.append(el("span",null,t("jobsLayout")+" "));
+  const ls=document.createElement("select"); [["cols","layCols"],["list","layList"],["tabs","layTabs"]].forEach(([v,k])=>{ const o=document.createElement("option"); o.value=v; o.textContent=t(k); if(v===lay) o.selected=true; ls.appendChild(o); });
+  ls.onchange=()=>{ try{ localStorage.setItem("apa_ji_layout",ls.value); }catch(e){} drawIntl(); };
+  lw.appendChild(ls); res.appendChild(lw);
+  if(lay==="tabs"){ if(!jiSt.res.some(r=>r.cc===jiSt.tab)) jiSt.tab=jiSt.res[0].cc;
+    const nav=el("div","chips jw-row"); jiSt.res.forEach(r=>{ const b=el("button","jw-s"+(r.cc===jiSt.tab?" jw-cc":""),ccLabel(r.cc)); b.type="button"; b.onclick=()=>{ jiSt.tab=r.cc; drawIntl(); }; nav.appendChild(b); }); res.appendChild(nav); }
+  const grid=el("div", lay==="cols" ? "ji-grid" : "ji-stack"); res.appendChild(grid);
+  jiSt.res.forEach(r=>{ if(lay==="tabs" && r.cc!==jiSt.tab) return;
     const card=el("section","ji-card"); card.appendChild(el("h3",null,ccLabel(r.cc)));
     const line=[t("jiOffers",{n:r.count.toLocaleString(lang)}), r.avg ? t("jiAvg",{s:Math.round(r.avg).toLocaleString(lang)}) : t("jiNoSal")];
     card.appendChild(el("p","jobs-m",line.join(" · ")));
     if(r.sq.toLowerCase()!==jiSt.q.toLowerCase()) card.appendChild(el("p","hint","🌐 "+t("jiSearched",{w:"« "+r.sq+" »"})));
-    if(!r.items.length){ card.appendChild(el("p","note",t("jobsNone"))); res.appendChild(card); return; }
+    if(!r.items.length){ card.appendChild(el("p","note",t("jobsNone"))); grid.appendChild(card); return; }
     const ul=el("ul","jobs-list");
     r.items.slice(0,5).forEach(j=>{ const li=el("li","jobs-item"); li.appendChild(el("h3","jobs-t",j.title||""));
       const meta=[j.subtitle,j.location].filter(Boolean).join(" · "); if(meta) li.appendChild(el("p","jobs-m",meta));
@@ -2760,7 +2769,7 @@ function drawIntl(){
       if(ex.source) li.appendChild(el("span","jobs-tag",ex.source));
       if(j.url && /^https:\/\//.test(j.url)){ const a=el("a","jobs-a",t("jobsOpen")); a.href=j.url; a.target="_blank"; a.rel="noopener noreferrer nofollow"; li.appendChild(a); }
       ul.appendChild(li); });
-    card.appendChild(ul); res.appendChild(card); });
+    card.appendChild(ul); grid.appendChild(card); });
   res.appendChild(el("p","jobs-src",t("jobsSource")));
 }
 function monthlyPay(ex){   // salary converted to "per month" in the offer's currency, or null
